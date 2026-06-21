@@ -1,0 +1,36 @@
+# ── 3Dプリント / CAD 生成物 ───────────────────────────
+# エクスポートした造形データは再生成可能なのでコミットしない。
+# 残したい成果物だけ `git add -f <file>` で個別に追加する。
+*.stl
+*.3mf
+*.gcode
+*.gco
+*.gx
+
+# OpenSCAD のバックアップ・キャッシュ
+*.scad.bak
+.openscad-*
+
+# Fusion 360 のローカルバックアップ（.f3d / .f3z 本体はソースなのでコミットする）
+*.f3d.bak
+*.f3z.bak
+
+# ── ForgeCAD / Node (JS・TS) ──────────────────────────
+# .forge.js はソースなのでコミットする。依存とビルド成果物のみ無視。
+node_modules/
+dist/
+build/
+.pnpm-store/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-error.log*
+
+# ── OS / エディタ ─────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*~
