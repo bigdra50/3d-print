@@ -5,42 +5,50 @@
 //   - ドック(221×91.6×29.4mm, 約425g)は剛体のアルミ筐体なので、両端だけを
 //     端部ブラケット2個で支える(中央無支持)。幅221mmを部品にしないことで
 //     A1 Mini の造形幅180mm制約を回避する。横棒・接合部なし。
-//   - 各ブラケットは M5ネジ+六角ナットのネジ締めクランプで天板(実測14.6mm)を掴む。
+//   - 各ブラケットは M5ねじ+六角ナットのネジ締めクランプで天板(実測14.6mm)を掴む。
 //     ブラケットは締める前なら机エッジに沿って自由にスライドできる。
 //   - 構造材はすべてドック端面より外側(アウトボード)に置き、ドックは机縁の
-//     手前に水平吊り下げ、天面をクランプ下顎よりさらに下げる。これにより
-//     背面の HDMI/DP/電源ケーブルは、ポート位置が未採寸でも何にも遮られず
-//     そのまま机下へ直進できる。前面 USB/音声は手前に開放される。
-//   - ドック底は floor tongue(端部の差し込み棚)で受け、前後リップ+上ツメで
+//     手前に水平吊り下げ、天面をクランプ下顎より下げる。背面の HDMI/DP/電源
+//     ケーブルは基本的にそのまま机下へ直進できる。ただし端部近くのポートは
+//     リップ(下端2mm×端10mm圏)と下顎(天面+4mm×端約22mm圏)に近づくため、
+//     印刷前にポートの端からのmm位置を実測して干渉を確認すること。
+//     前面 USB/音声は手前に開放される。
+//   - ドック底は floor tongue(端部の差し込み棚)で受け、前後リップ+上ツメ2箇所で
 //     保持。筐体との接触は端部最小限、端面壁には通気窓 → 発熱対策(ブリーフ§6.2)。
 //
 // 取付手順:
-//   1. 左ブラケットを机エッジの目標位置でネジ締め固定する。
-//   2. ドックを水平に持ち、左端を左ブラケットのポケットへ横(X方向)から差し込む。
-//   3. 右ブラケット(ネジ緩め)を机エッジに沿って内側へスライドし、
+//   1. M5ナットを下顎の溝へ後方(机の反対側)からスライド挿入し、ねじを下から
+//      軽く噛ませて脱落を防ぐ。
+//   2. 左ブラケットを机エッジの目標位置でネジ締め固定する。
+//      ※軽い手締め(目安0.3〜0.5N·m)で十分。強く締めすぎない。
+//   3. ドックを水平に持ち、左端を左ブラケットのポケットへ横(X方向)から差し込む。
+//   4. 右ブラケット(ネジ緩め)を机エッジに沿って内側へスライドし、
 //      ドック右端をポケットへ受け入れたらネジを締める。
 //   取り外しは逆順。ドックを直接抜き差しする必要はない。
 //
 // ハードウェア (BOM):
-//   - M5×16 ねじ ×2 (蝶ねじ or ローレットノブ付き推奨。六角穴付きでも可)
-//   - M5 六角ナット ×2 (下顎上面の溝へ横からスライド挿入)
-//   - フェルト/EVA/TPU パッド少々 (天板の傷防止。机上プレート裏とねじ先端に貼る)
+//   - M5×20 ねじ ×2 (蝶ねじ or ローレットノブ付き推奨。六角穴付きでも可だが
+//     レンチで強締めしないこと)
+//   - M5 六角ナット ×2 (下顎の溝へ後方からスライド挿入)
+//   - 傷防止パッド: 机上プレート裏に厚さ pad_th(既定2mm)のEVA/フェルト、
+//     ねじ先端に薄いフェルト。プレート裏のパッド厚はスロット高さに織り込み済み
 //
 // 印刷:
 //   - 材料は PETG 推奨(ドックが発熱し PLA の軟化域と重なるため。ブリーフ§6.2)
 //   - part="print" が印刷向きレイアウト(背板をビルドプレートへ。2個で1プレート)
-//   - この向きなら主要な曲げ荷重が層内方向に載り、サポート不要。
-//     ナット溝の天井のみ幅約8.3mmの水平ブリッジになるが、A1 Mini なら
-//     サポートなしで渡れる(品質が気になる場合だけ溝内にサポートを足す)
+//   - 層方向と荷重: クランプC形の曲げ・ナット溝床の曲げは層内方向で強い。
+//     tongue と上ツメの片持ち根元のみ層間方向に載るが、応力は概算0.5MPa未満で
+//     PETG層間強度(20〜30MPa)に対し余裕が大きい
+//   - ナット溝の天井は幅5mmの両端支持ブリッジとして印刷される(サポート不要)
 //   - 推奨: 0.2mm層 / 壁4 / インフィル25〜40% / 象の足はスライサ補正(0.15mm)
 //
 // 要実測・仮値パラメータ(後から調整する前提):
+//   - 背面/前面ポートの端からのmm位置: 印刷前に必ず実測する。端10mm圏の最下部
+//     2mmにポートが掛かるなら front/rear_lip_cover を 0 へ、天面から4mm以上
+//     高く出るプラグが端22mm圏にあるなら dock_top_clear を増やす
 //   - dock_corner_r  : 筐体角のR(プレビュー表示と嵌合余裕の確認用)
-//   - dock_foot_h    : ゴム足の高さ。足が tongue の外なら 0 にする
-//   - front/rear_lip_cover : リップの被り高さ。端部25mm圏の最下部にポートが
-//     来る場合は下げる(ポートの端からのmm位置が未採寸のため保守的に低め)。
-//     干渉する側は 0 まで下げてよい(床とリップ形状は残り、保持は残る側の
-//     リップ+上ツメで成立する)
+//   - dock_foot_h    : ゴム足の高さ。足が tongue の外なら 0 にし、代わりに
+//     seat_rib_h=2 を立てて線接触スタンドオフにする(底面の放熱穴を塞がない)
 //   - top_lip_y_fracs : 上ツメ2箇所の奥行位置。天面の放熱スリットを避けて調整
 //
 // 単位はすべて mm。part = "assembly" | "print" | "left" | "right"
@@ -57,6 +65,7 @@ fit_clear     = 0.4;    // はめ合い隙間・片側 (緩い嵌合 0.3〜0.5)
 // --- 机 ---
 desk_thickness  = 14.6; // 天板厚 (実測)
 desk_slot_clear = 0.8;  // スロット上下の余裕 (FDM収縮+差し込み性)
+pad_th          = 2;    // 机上プレート裏に貼る傷防止パッド厚 (スロット高さに算入)
 clamp_depth     = 32;   // 掴み代: 机上/机下に伸びる長さ (25〜40)
 
 // --- クランプねじ (M5 + 六角ナット) ---
@@ -66,23 +75,33 @@ nut_af           = 8;   // M5ナット二面幅
 nut_ac           = 9.2; // M5ナット対角
 nut_th           = 4.7; // M5ナット厚
 nut_clear        = 0.3;
+nut_skin         = 1.2; // 溝天井のスキン厚 (溝を下顎上面へ開口させない。
+                        // 印刷時に天井が両端支持ブリッジになり、ナットの
+                        // 浮き上がりも拘束する)
 
 // --- 構造 ---
 wall           = 6;     // 側板(背板)厚
 plate_th       = 5;     // 机上プレート厚
-jaw_th         = 8;     // 下顎厚 (ナット溝5を掘っても底3残る)
+jaw_th         = 12;    // 下顎厚。ナット溝(5)+スキン(1.2)を引いた床5.8mmが
+                        // クランプ予圧の全反力を受けるため薄くしないこと
 clamp_w        = 28;    // クランプ部の幅 (X方向)
 spine_th       = 6;     // 縦柱(机エッジ面に沿う)の厚み
 tongue_reach   = 25;    // ドック底への差し込み量 (端から)
 tongue_th      = 6;     // tongue床厚
 lip_th         = 4;     // 前後リップ厚
-front_lip_cover = 6;    // ドック本体下端からの前リップ被り (前面ポート要確認)
-rear_lip_cover  = 5;    // 同・後リップ被り (背面ポート要確認)
+lip_reach      = 10;    // リップのドック側への差し込み量 (端から。ポート干渉を
+                        // 避けるため tongue_reach より短くしてある)
+front_lip_cover = 2;    // ドック本体下端からの前リップ被り (ポート実測までは安全側)
+rear_lip_cover  = 2;    // 同・後リップ被り (ポート実測までは安全側)
 rear_gap       = 15;    // 机エッジ面→ドック背面の距離 (通気・指掛かり)
-dock_top_clear = 2;     // クランプ下顎の下面→ドック天面の間隔
+dock_top_clear = 4;     // クランプ下顎の下面→ドック天面の間隔 (背面プラグの
+                        // オーバーモールドが天面より高く出るケースの逃げ)
+seat_rib_h     = 0;     // tongue床上のスタンドオフリブ高さ。ゴム足が tongue に
+                        // 乗らない構成(dock_foot_h=0)では 2 にして線接触を保つ
+seat_rib_w     = 3;     // 同・リブ幅
 top_lip_len    = 14;    // 上ツメのX長 (背板外面起点。ドック天面への被りは約7.6)
 top_lip_w      = 16;    // 上ツメのY幅
-top_lip_th     = 4;     // 上ツメ厚
+top_lip_th     = 6;     // 上ツメ厚 (片持ち根元が層間方向のため厚めに)
 top_lip_clear  = 0.8;   // 上ツメとドック天面の隙間
 top_lip_y_fracs = [0.25, 0.75]; // 上ツメの奥行位置 (ドック奥行比)。前後2箇所で、
                                 // 前縁支点・後縁支点どちらの持ち上がり回転も受ける
@@ -91,6 +110,8 @@ top_lip_y_fracs = [0.25, 0.75]; // 上ツメの奥行位置 (ドック奥行比)
 fillet_int = 2.5;       // 内角フィレット (応力集中対策)。dock_foot_h=0 で使う場合は
                         // fillet_int <= dock_corner_r + fit_clear を目安に下げる
 fillet_ext = 1.5;       // 外角の丸め
+slot_relief_r = 1.2;    // 机スロット最奥角の逃げ(dogbone)。角の立った天板が
+                        // フィレットに乗り上げず奥まで着座するための逃がし
 win_margin = 13;        // 端面壁の通気窓まわりのフレーム幅
 win_r      = 5;         // 窓の角R
 
@@ -104,12 +125,13 @@ eps         = 0.05;
 /* ===================== 派生値 ===================== */
 // 座標系(使用状態): 机エッジ面 Y=0 (机は Y<0)、天板上面 Z=0。
 // ブラケットは背板外面を X=0 に置き、+X が内側(ドック側)。
-slot_h       = desk_thickness + desk_slot_clear;
+slot_h       = desk_thickness + desk_slot_clear + pad_th;
 jaw_top      = -slot_h;                         // 下顎の上面 (スロット底)
 jaw_bot      = jaw_top - jaw_th;
 dock_top     = jaw_bot - dock_top_clear;        // ドック天面 (下顎より下げる)
 dock_bot     = dock_top - dock_h;
-seat_z       = dock_bot - dock_foot_h;          // tongue上面 (ゴム足が乗る)
+dock_lift    = max(dock_foot_h, seat_rib_h);    // 底面と床の離隔 (足 or リブ)
+seat_z       = dock_bot - dock_lift;            // tongue床の上面
 tongue_bot   = seat_z - tongue_th;
 dock_rear_y  = rear_gap;
 dock_front_y = rear_gap + dock_d;
@@ -120,29 +142,36 @@ endwall_top  = dock_top + top_lip_clear + top_lip_th; // 端面壁・上ツメ�
 rear_lip_top  = dock_bot + rear_lip_cover;
 front_lip_top = dock_bot + front_lip_cover;
 flange_x     = wall + fit_clear + tongue_reach;    // tongueのX長
+lip_x        = wall + fit_clear + lip_reach;       // 前後リップのX長
 screw_x      = (wall + clamp_w) / 2;               // ねじ位置 (背板を避けた中心)
 screw_y      = -(clamp_depth - 10);
 screw_hole_r = (screw_d + screw_hole_clear) / 2;
+nut_floor_th = jaw_th - (nut_th + nut_clear) - nut_skin; // ナット溝下の床厚
 
-prof_w = clamp_depth + profile_y_end;              // 側面プロファイル外形
-prof_h = plate_th - tongue_bot;
+prof_w  = clamp_depth + profile_y_end;             // 側面プロファイル外形
+prof_h  = plate_th - tongue_bot;
+print_h = max(flange_x, clamp_w, lip_x, top_lip_len); // 印刷時の造形高さ
 
 /* ===================== 検査 ===================== */
 assert(prof_w <= 176, "側面プロファイルが180mmベッドに収まらない");
 assert(prof_h <= 176, "側面プロファイルが180mmベッドに収まらない");
-assert(2 * prof_h + print_gap <= 176,
+assert(part != "print" || 2 * prof_h + print_gap <= 176,
     "printレイアウトが1プレートに収まらない。厚い天板などでprof_hが伸びた場合は part=\"left\" / \"right\" で1個ずつ2プレートに分けて印刷する");
-assert(flange_x <= 180 && clamp_w <= 180, "造形高さ超過");
+assert(print_h <= 180, "造形高さ超過");
 assert(screw_x - (nut_af + nut_clear) / 2 >= wall, "ナット溝が背板に食い込む");
 assert(clamp_w - screw_x - (nut_af + nut_clear) / 2 >= 3, "ナット溝の外側肉厚不足");
-assert(jaw_th - nut_th - nut_clear >= 2.5, "ナット溝下の肉厚不足");
+assert(nut_floor_th >= 5,
+    "ナット溝下の床が薄い。床はクランプ予圧の全反力を層間方向の曲げで受けるため5mm以上を確保する(jaw_thを増やす)");
 assert(dock_top_clear >= 1, "ドック天面と下顎のクリアランス不足");
 
 echo(str("=== WAVLINK edge mount ==="));
-echo(str("side profile: ", prof_w, " x ", prof_h, " mm, print height(max flange): ", flange_x, " mm"));
+echo(str("side profile: ", prof_w, " x ", prof_h, " mm, print height: ", print_h, " mm"));
 echo(str("mount total width along desk: ", dock_w + 2 * (wall + fit_clear), " mm"));
 echo(str("dock top sits ", -dock_top, " mm below desktop surface"));
-echo(str("BOM: M5x16 screw x2, M5 hex nut x2, felt/TPU pads"));
+echo(str("screw reach check: jaw_bot=", jaw_bot, " -> desk bottom=", -desk_thickness - pad_th,
+    " needs >= ", jaw_th + slot_h - desk_thickness - pad_th, " mm thread (M5x20 ok for defaults)"));
+echo(str("BOM: M5x20 screw x2, M5 hex nut x2, pads (plate ", pad_th, "mm + screw tip felt)"));
+echo("NOTE: 印刷前に背面/前面ポートの端からのmm位置を実測し、lip/下顎との干渉を確認すること");
 
 /* ===================== 2D ユーティリティ ===================== */
 // (x=使用系Y, y=使用系Z) で側面プロファイルを描き、+X(使用系)へ押し出す。
@@ -161,6 +190,15 @@ module extrude_x(len) {
     rotate([90, 0, 90]) linear_extrude(height = len) children();
 }
 
+// 机スロットの再カット: prof_round が最奥の凹角2箇所に作るフィレットを除去し、
+// 角の立った天板でも Y=0(机エッジ基準面)まで着座できるようにする。
+// 角には dogbone 逃げを入れて応力集中を緩和する。
+module desk_slot_recut() {
+    bar(-clamp_depth - 2, jaw_top, 0, 0);
+    translate([0, 0]) circle(r = slot_relief_r);
+    translate([0, jaw_top]) circle(r = slot_relief_r);
+}
+
 /* ===================== 側面プロファイル ===================== */
 // 背板(側板): クランプC形 + 机エッジ縦柱 + ドック端面壁(通気窓付き)
 module plate_profile() {
@@ -171,6 +209,7 @@ module plate_profile() {
             bar(0, tongue_bot, spine_th, plate_th);          // 縦柱
             bar(0, tongue_bot, profile_y_end, endwall_top);  // 端面壁 + tongue域
         }
+        desk_slot_recut();
         vent_window();
     }
 }
@@ -189,19 +228,34 @@ module vent_window() {
 
 // クランプC形 (幅 clamp_w のフランジ)
 module clamp_profile() {
-    prof_round() union() {
-        bar(-clamp_depth, 0, spine_th, plate_th);            // 机上プレート
-        bar(-clamp_depth, jaw_bot, spine_th, jaw_top);       // 下顎
-        bar(0, jaw_bot, spine_th, plate_th);                 // 前柱 (机エッジ面)
+    difference() {
+        prof_round() union() {
+            bar(-clamp_depth, 0, spine_th, plate_th);        // 机上プレート
+            bar(-clamp_depth, jaw_bot, spine_th, jaw_top);   // 下顎
+            bar(0, jaw_bot, spine_th, plate_th);             // 前柱 (机エッジ面)
+        }
+        desk_slot_recut();
     }
 }
 
-// tongue + 前後リップ (幅 flange_x のフランジ)
+// tongue床 + スタンドオフリブ (幅 flange_x のフランジ)
+// リブは細く痩せやすいので prof_round の対象外にする。
 module tongue_profile() {
+    prof_round()
+        bar(0, tongue_bot, profile_y_end, seat_z);           // 床
+    if (seat_rib_h > 0)
+        for (f = [0.25, 0.75]) {
+            y0 = dock_rear_y + dock_d * f - seat_rib_w / 2;
+            bar(y0, seat_z - eps, y0 + seat_rib_w, seat_z + seat_rib_h);
+        }
+}
+
+// 前後リップ (幅 lip_x のフランジ。ポート干渉回避のため tongue より短い)
+module lips_profile() {
     prof_round() union() {
-        bar(0, tongue_bot, profile_y_end, seat_z);                        // 床
-        bar(rear_lip_y, tongue_bot, rear_lip_y + lip_th, rear_lip_top);   // 後リップ
+        bar(rear_lip_y, tongue_bot, rear_lip_y + lip_th, rear_lip_top);    // 後リップ
         bar(front_lip_y, tongue_bot, front_lip_y + lip_th, front_lip_top); // 前リップ
+        bar(rear_lip_y, tongue_bot, profile_y_end, seat_z);  // 床との結合部
     }
 }
 
@@ -226,13 +280,15 @@ module screw_hole() {
             polygon(pts);
 }
 
-// ナットスライド溝 (下顎上面、クランプ後端から差し込む)
+// ナットスライド溝 (下顎内部の水平チャネル、クランプ後端から差し込む)。
+// 上面へは開口させず nut_skin のスキンを残す: 印刷時に天井が両端支持の
+// 5mmブリッジになり、ナットの浮き上がりも拘束される。
 module nut_slot() {
     w = nut_af + nut_clear;
     d = nut_th + nut_clear;
     y_end = screw_y + nut_ac / 2 + nut_clear;
-    translate([screw_x - w / 2, -clamp_depth - 1, jaw_top - d])
-        cube([w, y_end + clamp_depth + 1, d + eps]);
+    translate([screw_x - w / 2, -clamp_depth - 1, jaw_top - nut_skin - d])
+        cube([w, y_end + clamp_depth + 1, d]);
 }
 
 // tongue内側上端の45度面取り (ドック横スライド挿入時にゴム足が引っ掛からないように)
@@ -250,6 +306,7 @@ module bracket() {
             extrude_x(wall)        plate_profile();
             extrude_x(clamp_w)     clamp_profile();
             extrude_x(flange_x)    tongue_profile();
+            extrude_x(lip_x)       lips_profile();
             extrude_x(top_lip_len) top_lip_profile();
         }
         screw_hole();
