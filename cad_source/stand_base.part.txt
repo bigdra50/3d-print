@@ -1,0 +1,50 @@
+partdown 2
+part "折りたたみスマホスタンド 台" {
+  material "PLA"
+  color "#3d5a80"
+  made by print(walls: 3, infill: 15, in_place: true)
+  or made by print(process: "SLS", in_place: true), material "PA12"
+
+  param width: length = 66 in 60..80 "台の幅"
+  param leg_w: length = 40 in 34..44 "背もたれの幅"
+  param leg_long: length = 74 in 60..80 "背もたれの長さ"
+  param side_gap: length = 0.4 in 0.3..0.6 "背もたれとのすき間"
+  let thick = 7
+  let front = leg_long + 13
+  // why: 画面を押しても後ろへ倒れにくいよう、軸より後ろを長くとる
+  let back = 56
+
+  sketch plan on xy {
+    outer = rect(width, front + back, center: [0, (back - front) / 2], corner: 8)
+    // why: 後ろの縁が背もたれを110度で止める。5 mmを変えると角度が変わる
+    window = rect(leg_w + 2 * side_gap, leg_long + 5.7, center: [0, (5 - leg_long - 0.7) / 2], corner: [5, 5, 0.3, 0.3])
+    finger = circle(r: 7, center: [0, -leg_long - 0.7])
+    outline = outer - window - finger
+  }
+  plate = extrude(plan, thick)
+
+  // スマホの下端を受ける溝
+  sketch groove_plan on yz {
+    groove = polygon([[-18.2, 3.6], [-5.2, 3.6], [-5.2, 8], [-19.2, 8], [-19.2, 7], [-18.2, 6]])
+  }
+  groove = cut(groove_plan)
+
+  // 後ろの板の矢羽根
+  sketch chevron_plan on plate.top {
+    chevron = stroke([[-12, 13], [0, 20], [12, 13]], width: 2.4)
+    chevrons = repeat(chevron, at: row(from: [0, 0], to: [0, 24], count: 4))
+  }
+  chevrons = cut(chevron_plan, depth: 1)
+
+  bed_edge = chamfer(edges(plate.bottom), 0.4)
+
+  // 組んだまま刷る円すいの軸受け。すき間は面に直角で約0.35 mm
+  sketch socket_plan on xy(3.5) {
+    cone = polygon([[leg_w / 2 - 1, 0], [leg_w / 2 - 1, 3.78], [leg_w / 2 + 2.52, 0.58], [leg_w / 2 + 2.52, 0]])
+    cones = cone + mirror(cone, across: y)
+  }
+  sockets = cut(socket_plan, axis: x)
+
+  frame pivot = place(origin: [0, 0, 3.5], z: [-1, 0, 0], x: [0, 1, 0])
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

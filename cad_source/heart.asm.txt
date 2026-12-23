@@ -1,0 +1,7 @@
+partdown 2
+assembly "開いたまま刷るハートの小箱" {
+  use box = part("heart_box.part")
+  use lid = part("heart_lid.part")
+  // why: 開いて並べたまま刷るので、開いた位置 0 のままにする。180 度で閉じる
+  joint swing = revolute(box.pivot, lid.hinge, same_way: true, limit: 0..180 deg, at: 0 deg)
+}

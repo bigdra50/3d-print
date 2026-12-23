@@ -1,0 +1,37 @@
+partdown 2
+part "スイカ 胴の皮" {
+  use cup = part("melon_cup.part")
+  material "PLA"
+  color "#3f9b4b"
+  made by print(walls: 3, infill: 15)
+  or made by print(process: "SLS"), material "PA12"
+
+  let r = cup.ball
+  let h = cup.height
+  let e = cup.belly
+  let ri = r - cup.skin
+  sketch skin_plan on xz {
+    half = path([0, 0], line([sqrt(r * r - e * e), 0]), arc([r, e], center: [0, e], way: ccw), line([r, h]), line([ri, h]), line([ri, e]), arc([sqrt(ri * ri - (e - cup.floor_z) * (e - cup.floor_z)), cup.floor_z], center: [0, e], way: cw), line([0, cup.floor_z]))
+  }
+  skin = revolve(skin_plan, axis: y)
+
+  // しま模様の切れ目。後ろの黒い筒が見える
+  let up = formula(y, is: 6 + y * (h - 9) / 91)
+  sketch stripe_plan on place(origin: [90, 0, 0], z: [1, 0, 0], x: [0, 1, 0]) {
+    stripe = polygon([[-2.5, up(91)], [-8.5, up(84)], [-7, up(75)], [-10.5, up(66)], [-7.5, up(56)], [-10, up(46)], [-7, up(36)], [-9.5, up(26)], [-6, up(15)], [-6, up(0)], [4, up(0)], [7.5, up(10)], [6, up(20)], [10, up(31)], [7, up(41)], [10.5, up(51)], [7.5, up(61)], [9.5, up(71)], [8, up(81)], [2.5, up(91)]])
+  }
+  stripe = cut(stripe_plan, depth: 32)
+  more_stripes = spin(stripe, count: 10, about: z)
+
+  // 黒い筒と一緒に回るための丸い突起
+  sketch key_plan on xy(cup.floor_z) { keys = spin(circle(d: 8, center: [45, 0]), count: 5) }
+  keys = extrude(key_plan, 1.4)
+  // 底の留め具が隠れるくぼみ
+  sketch pin_plan on xy { pin = rect(8.5, 8.5) }
+  pin_hole = cut(pin_plan, depth: 8, both: true)
+  sketch head_plan on xy(1.6) { head = rect(24.6, 8.6) }
+  head_pocket = cut(head_plan, depth: 3)
+
+  frame here = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

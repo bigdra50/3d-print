@@ -1,0 +1,20 @@
+partdown 2
+part "スイカ 切り身の種" {
+  use cup = part("melon_cup.part")
+  use liner = part("melon_liner.part")
+  material "PLA"
+  color "#46484b"
+  made by print(walls: 3, infill: 15)
+  or made by print(process: "SLS"), material "PA12"
+
+  let low = cup.top - 2.8
+  let room = formula(grow, is: offset((circle(r: liner.side - liner.wall) - circle(r: 10) - turn(rect(liner.side, 1.8, center: [liner.side / 2, 0]), 216 deg) - turn(rect(liner.side, 1.8, center: [liner.side / 2, 0]), 288 deg)) & polygon([[0, 0], [120 * cos(216 deg), 120 * sin(216 deg)], [140 * cos(252 deg), 140 * sin(252 deg)], [120 * cos(288 deg), 120 * sin(288 deg)]]), grow))
+  sketch plate_plan on xy(low) { plate = room(-0.3) }
+  plate = extrude(plate_plan, 1.4)
+  // 赤い切り身の穴から顔を出す種
+  let seed = formula(r, a, grow, is: turn(slot(from: [r - 2, 0], to: [r + 1.6, 0], width: 2 + grow, end_width: 4.6 + grow), a))
+  sketch pips_plan on xy(low + 1.4) { pips = turn(seed(27, 0 deg, 0) + seed(38, 13 deg, 0) + seed(40, -12 deg, 0) + seed(52, 1 deg, 0) + seed(55, 19 deg, 0) + seed(54, -18 deg, 0), 252 deg) }
+  pips = extrude(pips_plan, 1.4)
+  frame here = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, low], z: [0, 0, -1], x: [1, 0, 0])
+}

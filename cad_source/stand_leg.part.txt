@@ -1,0 +1,37 @@
+partdown 2
+part "折りたたみスマホスタンド 背もたれ" {
+  use base = part("stand_base.part")
+  material "PLA"
+  color "#f2b134"
+  made by print(walls: 3, infill: 15, in_place: true)
+  or made by print(process: "SLS", in_place: true), material "PA12"
+
+  let half = base.leg_w / 2
+  let long = base.leg_long
+
+  // 回しても机に当たらないよう、軸の下から斜めに削いだ板
+  sketch side_plan on yz {
+    outline = polygon([[-long, 0], [0, 0], [2.6, 2.6], [2.6, 4.4], [0, 7], [-long, 7]])
+  }
+  leg = extrude(side_plan, base.leg_w, both: true)
+  sketch tip_plan on xy { outline = rect(base.leg_w, long + 20, center: [0, 10 - long / 2], corner: [4.4, 4.4, 1, 1]) }
+  tip = cut(tip_plan, outside: true)
+
+  // 閉じたときに見える矢羽根
+  sketch chevron_plan on leg.top {
+    chevron = stroke([[-12, -62], [0, -55], [12, -62]], width: 2.4)
+    chevrons = repeat(chevron, at: row(from: [0, 0], to: [0, 40], count: 6))
+  }
+  chevrons = cut(chevron_plan, depth: 1)
+
+  bed_edge = chamfer(edges(leg.bottom, leg.sides + leg.start + leg.end + tip), 0.4)
+
+  // 両側の円すいの軸
+  sketch pin_plan on xy(3.5) {
+    cone = polygon([[half - 1, 0], [half - 1, 2.4], [half, 2.4], [half + 2, 0.58], [half + 2, 0]])
+    cones = cone + mirror(cone, across: y)
+  }
+  pins = revolve(pin_plan, axis: x)
+
+  frame axle = place(origin: [0, 0, 3.5], z: [-1, 0, 0], x: [0, 1, 0])
+}

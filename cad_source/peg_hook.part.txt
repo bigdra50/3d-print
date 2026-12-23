@@ -1,0 +1,34 @@
+partdown 2
+part "有孔ボード用フック 試し刷り" {
+  material "PLA"
+  color "#e07a5f"
+  made by print(walls: 4, infill: 40)
+
+  // rough: 間隔40と板の厚さ5は有志の実測値で、手元の実物では未確認。ほかの3案もこの値を読む
+  param pitch: length = 40 in 30..50 "フックの間隔"
+  param board_t: length = 5 in 3..6 "ボードの厚さ"
+  param hook_w: length = 4.4 in 3.6..4.8 "フックの幅"
+  param top: length = 7.9 in 7..8.2 "首の根元の高さ"
+  param drop: length = 6.2 in 4..6.4 "裏へ下がる長さ"
+  let reach = board_t + 0.4
+
+  // 横から見た形。天面を下にして刷ると45度の斜面になり、サポートが要らない
+  sketch hook_side on yz(-pitch / 2) {
+    hook = polygon([[-2, top], [0, top], [reach + 3, top - reach - 3], [reach + 3, -drop], [reach + 1, -drop], [reach, 1.5 - drop], [reach, 0], [-2, 0]])
+  }
+  hook_a = extrude(hook_side, hook_w, both: true)
+  hook_b = repeat(hook_a, count: 2, by: [pitch, 0, 0])
+  // 丸い穴の端に当たらないよう、角を落とす
+  sketch slim_plan on xz {
+    one = polygon([[-hook_w / 2 + 1.2, -drop], [hook_w / 2 - 1.2, -drop], [hook_w / 2, 1.2 - drop], [hook_w / 2, top - 1.2], [hook_w / 2 - 1.2, top], [1.2 - hook_w / 2, top], [-hook_w / 2, top - 1.2], [-hook_w / 2, 1.2 - drop]])
+    both_hooks = repeat(one, at: [[-pitch / 2, 0], [pitch / 2, 0]])
+  }
+  slim = cut(slim_plan, outside: true)
+
+  // つなぎの板
+  sketch bar_plan on xz { bar = rect(pitch + 12, 16, center: [0, top - 8], corner: [3, 3, 0.5, 0.5]) }
+  bar = extrude(bar_plan, 4)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, -2, top], z: [0, 0, 1], x: [1, 0, 0])
+}

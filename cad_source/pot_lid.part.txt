@@ -1,0 +1,60 @@
+partdown 2
+part "回転ポット ふた" {
+  material "PLA"
+  color "#f2b632"
+  made by print(walls: 3, infill: 15)
+  or made by print(process: "SLS"), material "PA12"
+
+  param fit_gap: length = 0.3 in 0.2..0.5 "首とのすき間"
+
+  // 胴とそろう15角形。上面を下にして刷る
+  sketch cap_plan on xy { outline = polygon(plot(i, from: 0, to: 14, count: 15, at: [36 * cos(i * 24 deg), 36 * sin(i * 24 deg)])) }
+  cap = extrude(cap_plan, 16.5)
+  rim = chamfer(edges(cap.top, cap.sides), 2)
+  sketch inside_plan on cap.bottom { disc = circle(r: 32 + fit_gap) }
+  inside = cut(inside_plan, depth: 13.8)
+
+  // 5本のばね爪。内側を薄くし、両脇を切り離す
+  sketch thin_plan on xy(13) {
+    pads = spin(turn(rect(4, 10, center: [32, 0]), 12 deg), count: 5)
+  }
+  thin = cut(thin_plan, depth: 13)
+  sketch slit_plan on xy(13) {
+    pair = rect(8, 1.2, center: [35, 5.4]) + rect(8, 1.2, center: [35, -5.4])
+    slits = spin(turn(pair, 12 deg), count: 5)
+  }
+  slits = cut(slit_plan, depth: 13)
+
+  // 溝に入る突起。45度の斜面でサポートなしで刷れる
+  sketch claw_plan on place(origin: [0, 0, 0], z: [sin(12 deg), -cos(12 deg), 0], x: [cos(12 deg), sin(12 deg), 0]) {
+    claw = polygon([[34.6, 0], [32.2, 0], [31.2, 1], [31.2, 3.4], [34.6, 6.8]])
+  }
+  claw = extrude(claw_plan, 3.6, both: true)
+  claws = spin(claw, count: 5, about: z)
+
+  // 抜け止めの3つの耳。上側は45度なのでサポートなしで刷れる
+  let lug_shape = formula(is: polygon([[33.6, 7.6], [30.8, 7.6], [30.8, 8.5], [33.6, 11.3]]))
+  sketch lug_a_plan on place(origin: [0, 0, 0], z: [sin(48 deg), -cos(48 deg), 0], x: [cos(48 deg), sin(48 deg), 0]) { ear = lug_shape() }
+  lug_a = extrude(lug_a_plan, 5.6, both: true)
+  sketch lug_b_plan on place(origin: [0, 0, 0], z: [sin(178 deg), -cos(178 deg), 0], x: [cos(178 deg), sin(178 deg), 0]) { ear = lug_shape() }
+  lug_b = extrude(lug_b_plan, 5.6, both: true)
+  sketch lug_c_plan on place(origin: [0, 0, 0], z: [sin(282 deg), -cos(282 deg), 0], x: [cos(282 deg), sin(282 deg), 0]) { ear = lug_shape() }
+  lug_c = extrude(lug_c_plan, 5.6, both: true)
+
+  // 胴のねじれとそろう、指がかかる浅い溝
+  sketch swirl_plan on cap.top {
+    ray = stroke([[29, 0], [31.2, 4.4], [32, 9]], width: 1.6)
+    rays = spin(ray, count: 15)
+  }
+  swirl = cut(swirl_plan, depth: 0.6)
+
+  // 中身が出る窓
+  sketch window_plan on cap.top {
+    sector = polygon([[0, 0], [60 * cos(224 deg), 60 * sin(224 deg)], [60 * cos(252 deg), 60 * sin(252 deg)], [60 * cos(280 deg), 60 * sin(280 deg)]])
+    window = round((circle(r: 27) - circle(r: 7)) & sector, 2)
+  }
+  window = cut(window_plan, depth: 4)
+
+  frame bore = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(cap.top, at: [0, 0])
+}

@@ -1,0 +1,68 @@
+partdown 2
+part "スイカ 黒い筒" {
+  material "PLA"
+  color "#46484b"
+  made by print(walls: 3, infill: 15)
+  or made by print(process: "SLS"), material "PA12"
+
+  // 176 は A1 mini の台に載る上限
+  param size: length = 176 in 160..176 "スイカの直径"
+  param height: length = 100 in 90..130 "胴の高さ（ふたの境目）"
+  // 下の丸みはここまで。上はまっすぐな壁で、筒を上から入れられる
+  param belly: length = 64 in 58..64 "下の丸みの高さ"
+  param skin: length = 1.6 in 1.2..2 "皮と筒の厚さ"
+  param play: length = 0.25 in 0.15..0.4 "重ねる部品のすき間"
+  let ball = size / 2
+  let outer = ball - skin - play
+  let inner = outer - skin
+  let neck = ball - 7.5
+  let bore = neck - 3.1
+  let top = height + 14
+  let floor_z = 2.4
+  // 首の下を45度で支える所
+  let q = bore - 1
+  let drop = inner - q
+
+  sketch wall_plan on xz {
+    half = path([0, floor_z], line([sqrt(outer * outer - (belly - floor_z) * (belly - floor_z)), floor_z]), arc([outer, belly], center: [0, belly], way: ccw), line([outer, height]), line([neck, height]), line([neck, top]), line([bore, top]), line([bore, height - 1]), line([inner, height - drop]), line([inner, belly]), arc([sqrt(inner * inner - (belly - floor_z - skin) * (belly - floor_z - skin)), floor_z + skin], center: [0, belly], way: cw), line([0, floor_z + skin]))
+  }
+  wall = revolve(wall_plan, axis: y)
+  neck_bevel = chamfer(edges(near: [neck, 0, top]), 0.8)
+
+  // ふたの爪が走る溝と、カチッと止まる5つのくぼみ
+  sketch groove_plan on xz { groove = rect(3, 4.6, center: [neck + 1.1, height + 2.3]) }
+  groove = cut(groove_plan, axis: y)
+  sketch clicks_plan on xy(height + 4.6) {
+    dent = polygon([[neck - 1.2, -2.9], [neck + 0.8, -6.2], [neck + 0.8, 6.2], [neck - 1.2, 2.9]])
+    dents = spin(turn(dent, 12 deg), count: 5)
+  }
+  clicks = cut(clicks_plan, depth: 3.9)
+
+  // ふたの耳が回る溝と、1か所でだけ外せる縦溝
+  sketch track_plan on xz { track = polygon([[neck - 1.5, height + 7.6], [neck + 1, height + 7.6], [neck + 1, height + 11.7], [neck - 1.5, height + 9.2]]) }
+  lug_track = cut(track_plan, axis: y)
+  let gate = formula(low, a, is: polygon([[low * cos(a), -low * sin(a)], [(neck + 4) * cos(a), -(neck + 4) * sin(a)], [(neck + 4) * cos(a), (neck + 4) * sin(a)], [low * cos(a), low * sin(a)]]))
+  sketch gates_plan on xy(top) { gates = turn(gate(neck - 1.5, 5.8 deg), 12 deg) + turn(gate(neck - 1.5, 5.8 deg), 142 deg) + turn(gate(neck - 1.5, 5.8 deg), 246 deg) }
+  gates = cut(gates_plan, depth: 6.4)
+  sketch claw_gates_plan on xy(top) { claw_gates = spin(turn(gate(neck - 1.2, 3.6 deg), 48 deg), count: 5) }
+  claw_gates = cut(claw_gates_plan, depth: 9.8)
+
+  // 留め具が通る四角い筒
+  sketch socket_plan on xy(floor_z) { sleeve = rect(11, 11, corner: 1) }
+  socket = extrude(socket_plan, 11.6)
+  sketch socket_hole_plan on xy(floor_z) { hole = rect(8.5, 8.5) }
+  socket_hole = cut(socket_hole_plan)
+  // 皮と一緒に回る丸穴
+  sketch key_plan on xy(floor_z + skin) { keys = spin(circle(d: 8.5, center: [45, 0]), count: 5) }
+  keys = cut(key_plan)
+
+  // 赤い底の穴から顔を出す種。赤い実の向きも決める
+  let seed = formula(r, a, grow, is: turn(slot(from: [r - 2, 0], to: [r + 1.6, 0], width: 2 + grow, end_width: 4.6 + grow), a))
+  let trio = formula(grow, is: seed(27, 0 deg, grow) + seed(46, 17 deg, grow) + seed(46, -17 deg, grow))
+  sketch pips_plan on xy(floor_z + skin) { pips = turn(trio(0), 36 deg) + turn(trio(0), 108 deg) + turn(trio(0), 180 deg) + turn(trio(0), 324 deg) }
+  pips = extrude(pips_plan, 1.4)
+
+  frame here = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame axle = place(origin: [0, 0, height + 0.3], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, floor_z], z: [0, 0, -1], x: [1, 0, 0])
+}

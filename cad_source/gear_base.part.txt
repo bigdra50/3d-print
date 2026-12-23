@@ -1,0 +1,55 @@
+partdown 2
+part "歯車キーホルダー 枠" {
+  material "PLA"
+  color "#4056a1"
+  // why: 歯車を軸に通したまま、軸の先を下にして刷る。歯車も台の上から刷り始める
+  made by print(walls: 4, infill: 40, in_place: true, supports: false)
+  or made by print(process: "SLS", in_place: true), material "PA12"
+
+  param gap: length = 0.4 in 0.3..0.55 "軸と歯車のすき間"
+  // 歯車の軸の位置。歯数16と10、モジュール1.5
+  // why: 標準の 19.5 mm より 0.3 mm 離し、組んだまま刷っても歯どうしがくっつかないようにする
+  let near_y = 19.8 * cos(35 deg)
+  let side_x = 19.8 * sin(35 deg)
+  let axles = [[0, 0], [side_x, near_y], [-side_x, near_y]]
+  let gear_t = 5
+  // 軸の太い所とくびれの半径。くびれに歯車の山がはまり、抜けなくなる
+  let pin_r = 3.3
+  let waist_r = 2.2
+  let deck = gear_t + 0.6
+  let top = deck + 2.8
+
+  sketch pin_plan on xy { pins = repeat(circle(r: pin_r), at: axles) }
+  pins = extrude(pin_plan, top)
+  // くびれ。上も下も45度
+  let hour = pin_r - waist_r
+  let waist = formula(is: polygon([[waist_r, gear_t / 2 - 0.2], [pin_r + 0.5, gear_t / 2 - 0.7 - hour], [pin_r + 0.5, gear_t / 2 + 0.7 + hour], [waist_r, gear_t / 2 + 0.2]]))
+  let foot = formula(is: polygon([[pin_r - 0.4, 0], [pin_r - 0.4, -1], [pin_r + 1, -1], [pin_r + 1, 1]]))
+  sketch waist_mid_plan on xz { outline = waist() + foot() }
+  waist_mid = cut(waist_mid_plan, axis: y)
+  sketch waist_right_plan on place(origin: [side_x, near_y, 0], z: [0, -1, 0], x: [1, 0, 0]) { outline = waist() + foot() }
+  waist_right = cut(waist_right_plan, axis: y)
+  sketch waist_left_plan on place(origin: [-side_x, near_y, 0], z: [0, -1, 0], x: [1, 0, 0]) { outline = waist() + foot() }
+  waist_left = cut(waist_left_plan, axis: y)
+
+  // 二重リングを通す輪。台から立ち上がり、枠を支える
+  sketch post_plan on xy { post = circle(r: 6, center: [0, 28]) }
+  post = extrude(post_plan, top)
+
+  // 歯車の上を渡る細い橋。軸より細くして、軸から軸へまっすぐ渡せるようにする
+  sketch arms_plan on xy(deck) {
+    right_low = slot(from: axles[0], to: axles[1], width: 6)
+    left_low = slot(from: axles[0], to: axles[2], width: 6)
+    right_high = slot(from: axles[1], to: [0, 28], width: 6)
+    left_high = slot(from: axles[2], to: [0, 28], width: 6)
+    outline = right_low + left_low + right_high + left_high
+  }
+  arms = extrude(arms_plan, top - deck)
+  ring_hole = hole(post.top.near([4.5, 28, top]), at: [0, 28], d: 5)
+  soft_foot = chamfer(edges(post.bottom.near([4.5, 28, 0]), post.sides), 0.5)
+
+  frame pins_at = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame pin_right = place(origin: [side_x, near_y, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame pin_left = place(origin: [-side_x, near_y, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

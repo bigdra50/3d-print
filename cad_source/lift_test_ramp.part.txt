@@ -1,0 +1,28 @@
+partdown 2
+part "試し刷り 斜めの溝" {
+  use tray = part("lift_tray.part")
+  use body = part("lift_body.part")
+  material "PLA"
+  color "#ece5d8"
+  made by print(walls: 3, infill: 15)
+  or made by print(process: "SLS"), material "PA12"
+
+  // トレイの右の横板だけを切り出す
+  whole = import(tray)
+  sketch keep_plan on xy { keep = rect(body.arm_t + 1, body.deep + 11, center: [body.wide / 2 - body.arm_t / 2 + 0.5, (body.deep + 1) / 2 - 5]) }
+  piece = cut(keep_plan, outside: true)
+
+  // 1枚でも倒れずに立つ足
+  sketch foot_plan on xy { outer = rect(12, body.deep + 8, center: [body.wide / 2 + 5, body.deep / 2 - 4], corner: 2) }
+  outer_foot = extrude(foot_plan, 1.6)
+
+  frame slide = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  // 動きの計算だけに使う、溝の床の形
+  let r = tray.r
+  let py = tray.py
+  let low = tray.pz - r
+  let high = tray.zt - r
+  sketch floor_plan on yz { cam = polygon([[py - 30, -30], [py + 100, -30], [py + 100, high], [py + tray.s2 + tray.nudge, high], [py + tray.s1 + tray.nudge, low], [py - 30, low]]) }
+  frame cam = track(floor_plan)
+  frame print_bed = place(origin: [body.wide / 2, 35, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

@@ -1,0 +1,58 @@
+partdown 2
+part "マステの回転バー カッター" {
+  use frame_file = part("tape_frame.part")
+  material "PLA"
+  color "#e07a5f"
+  made by print(walls: 4, infill: 30)
+
+  // 試し刷りの刃で一番切れた番号に合わせる。1は細かく鋭い、3は粗く厚い
+  param blade: count = 2 in 1..3 "刃の番号"
+  param trial: count = 0 in 0..1 "1で試し刷り用の短い刃"
+  let tooth = [2, 3, 4][blade - 1]
+  let edge_angle = [20, 30, 40][blade - 1]
+  let inner = frame_file.inner
+  let half = [inner / 2 - 0.4, 12][trial]
+  let leg_half = [inner / 2 + 1.4, 12][trial]
+  let click_x = [inner / 2 + 2.2, 11][trial]
+  let tooth_h = tooth * 0.8
+  let count = floor((2 * half - 1) / tooth)
+  // why: 刃先は2層分の0.4 mm。薄くすると先が刷れず、厚くすると切れにくい
+  let tip = 0.4
+
+  // 横から見た形。上の面がテープの端を貼る台、手前が刃、下が枠に差す足
+  sketch side_plan on yz {
+    side_shape = polygon([[3, 0], [-12, 0], [-12, -tip], [-2, -tip - 10 * tan(edge_angle * 1 deg)], [-2, -13], [2, -13], [2, -3], [4, -3], [4, -1]])
+  }
+  body = extrude(side_plan, 2 * half, both: true)
+  // 足。両端が枠の溝に入り、底で切る力を受ける。小さな山が枠のくぼみにはまる
+  sketch leg_plan on xz(-2) {
+    leg = polygon([[-half, -1], [-leg_half, -1], [-leg_half, -19], [1 - leg_half, -20], [leg_half - 1, -20], [leg_half, -19], [leg_half, -1], [half, -1]])
+    bump = polygon([[click_x - 1.2, -15.2], [click_x - 0.8, -15.2], [click_x, -14.4], [click_x, -13.8], [click_x - 0.8, -13], [click_x - 1.2, -13]])
+    outline = leg + bump + mirror(bump, across: y)
+  }
+  leg = extrude(leg_plan, 4)
+
+  // ぎざぎざの刃
+  sketch teeth_plan on xy {
+    notch = polygon([[-tooth / 2, -12.5], [tooth / 2, -12.5], [tooth / 2, -12], [0, tooth_h - 12], [-tooth / 2, -12]])
+    notches = repeat(notch, at: row(from: [-(count - 1) * tooth / 2, 0], to: [(count - 1) * tooth / 2, 0], count: count))
+  }
+  teeth = cut(teeth_plan)
+
+  // 貼る台の細い溝。触れる面を減らし、テープの端をはがしやすくする
+  let ribs = floor((2 * half - 2) / 3)
+  sketch rib_plan on xy {
+    lines = repeat(rect(1.6, 13, center: [0, -1.4]), at: row(from: [-(ribs - 1) * 1.5, 0], to: [(ribs - 1) * 1.5, 0], count: ribs))
+  }
+  ribs_cut = cut(rib_plan, depth: 0.4)
+
+  // 刃の番号を丸の数で示す
+  let mark = blade - 1
+  sketch mark_plan on xz(2) {
+    marks = circle(d: 3, center: [-3 * mark, -15.5]) + circle(d: 3, center: [6 * min(1, mark) - 3 * mark, -15.5]) + circle(d: 3, center: [3 * mark, -15.5])
+  }
+  marks = cut(mark_plan, depth: 0.8)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(body.top, at: [0, 0])
+}

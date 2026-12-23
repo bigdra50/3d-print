@@ -1,0 +1,20 @@
+partdown 2
+part "試し刷り 軸と突条" {
+  use rack = part("lift_rack.part")
+  use body = part("lift_body.part")
+  material "PLA"
+  color "#e8743b"
+  made by print(walls: 2, infill: 15)
+  or made by print(process: "SLS"), material "PA12"
+
+  // せり上がる段の右端だけを切り出す
+  whole = import(rack)
+  sketch keep_plan on xy { keep = rect(30, 26, center: [body.half - 0.5, 14.6]) }
+  piece = cut(keep_plan, outside: true)
+  // 材料を減らすため、上を切る
+  top_trim = cut(above: xy(34))
+
+  frame seat = place(origin: [0, 0, rack.axle_z - body.pin_z], z: [0, 0, 1], x: [1, 0, 0])
+  frame axles = place(origin: [0, body.pin_y, rack.axle_z], z: [1, 0, 0], x: [0, 1, 0])
+  frame print_bed = place(origin: [body.half - 6, 15, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

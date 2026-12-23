@@ -1,0 +1,23 @@
+partdown 2
+part "マステの回転バー 軸" {
+  use frame_file = part("tape_frame.part")
+  material "PLA"
+  color "#f2cc8f"
+  made by print(walls: 4, infill: 25)
+  let inner = frame_file.inner
+  let arm = frame_file.arm
+  let eight = formula(a, is: polygon([[a, a * tan(22.5 deg)], [a * tan(22.5 deg), a], [-a * tan(22.5 deg), a], [-a, a * tan(22.5 deg)], [-a, -a * tan(22.5 deg)], [-a * tan(22.5 deg), -a], [a * tan(22.5 deg), -a], [a, -a * tan(22.5 deg)]]))
+
+  // 八角の軸。平らな面を下にして寝かせて刷る
+  sketch neck_plan on yz { neck = eight(4.5) }
+  neck = extrude(neck_plan, inner + 2 * arm + 6, both: true)
+  sketch bar_plan on yz { bar = eight(6) }
+  bar = extrude(bar_plan, inner - 0.8, both: true)
+  // 腕の外で横ずれを止める頭
+  sketch head_plan on yz(inner / 2 + arm + 0.4) { head = eight(6) }
+  head_right = extrude(head_plan, 3)
+  head_left = mirror(head_right, across: yz)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(bar.bottom, at: [0, 0])
+}

@@ -1,0 +1,19 @@
+partdown 2
+part "斜めの溝を転がるころ" {
+  use body = part("lift_body.part")
+  material "PLA"
+  color "#f2c14e"
+  made by print(walls: 4, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+
+  param bore: length = 6.6 in 6..7.5 "ころの穴"
+  param long: length = 3.8 in 3..4 "ころの長さ"
+
+  sketch ring_plan on xy { ring = circle(d: body.roller_d) - circle(d: bore) }
+  ring = extrude(ring_plan, long)
+  // 1層目の広がりと、斜面の角に引っ掛からないようにする面取り
+  soft = chamfer(edges(ring.top + ring.bottom, ring.sides), 0.4)
+
+  frame middle = place(origin: [0, 0, long / 2], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(ring.bottom, at: [0, 0])
+}

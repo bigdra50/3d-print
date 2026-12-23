@@ -1,0 +1,17 @@
+partdown 2
+part "有孔ボード" {
+  // rough: 穴は幅5、高さ15、間隔40、段の差20 mmとした見本。有志の実測値で、板の大きさと端の余白は仮
+  material "MDF"
+  color "#e9e6df"
+  bought
+  designation "IKEA SKÅDIS 有孔ボード"
+  let hole_shape = formula(is: slot(from: [0, -5], to: [0, 5], width: 5))
+  sketch plan on xz(-5) {
+    board = rect(360, 220, center: [0, 110], corner: 8)
+    odd = repeat(hole_shape(), at: grid(center: [0, 100], count: [8, 5], step: [40, 40]))
+    even = repeat(hole_shape(), at: grid(center: [0, 120], count: [7, 5], step: [40, 40]))
+    outline = board - odd - even
+  }
+  board = extrude(plan, 5)
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

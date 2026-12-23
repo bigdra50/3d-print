@@ -1,0 +1,66 @@
+partdown 2
+part "スイカ 赤い実" {
+  use cup = part("melon_cup.part")
+  material "PLA"
+  color "#d8383f"
+  made by print(walls: 3, infill: 15)
+  or made by print(process: "SLS"), material "PA12"
+
+  param wall: length = 1.6 in 1.2..2.4 "実の厚さ"
+  let h = cup.belly
+  let top = cup.top
+  let low = cup.floor_z + cup.skin
+  let ro = cup.inner - cup.play
+  let ri = ro - wall
+  let side = cup.bore - cup.play
+  let zo = h - sqrt(ro * ro - side * side)
+  let zi = h - sqrt(ri * ri - (side - wall) * (side - wall))
+  let foot_o = sqrt(ro * ro - (h - low) * (h - low))
+  let foot_i = sqrt(ri * ri - (h - low - wall) * (h - low - wall))
+
+  // 5つの仕切り
+  sketch fins_plan on xy(low) {
+    fins = spin(rect(side, 1.8, center: [side / 2, 0]), count: 5)
+    hub = circle(r: 10)
+    all = fins + hub
+  }
+  fins = extrude(fins_plan, top - low)
+  sketch trim_plan on xz { half = path([0, low], line([foot_o, low]), arc([side, zo], center: [0, h], way: ccw), line([side, top]), line([0, top])) }
+  trim = cut(trim_plan, axis: y, outside: true)
+
+  // 丸い底とまっすぐな壁
+  sketch wall_plan on xz {
+    half = path([0, low], line([foot_o, low]), arc([side, zo], center: [0, h], way: ccw), line([side, top]), line([side - wall, top]), line([side - wall, zi]), arc([foot_i, low + wall], center: [0, h], way: cw), line([0, low + wall]))
+  }
+  wall_body = revolve(wall_plan, axis: y)
+
+  // 閉じる位置の区画だけ、上に赤い切り身をのせる棚を付ける
+  let sector = formula(is: polygon([[0, 0], [120 * cos(216 deg), 120 * sin(216 deg)], [140 * cos(252 deg), 140 * sin(252 deg)], [120 * cos(288 deg), 120 * sin(288 deg)]]))
+  let room = formula(is: circle(r: side - wall) - circle(r: 10) - turn(rect(side, 1.8, center: [side / 2, 0]), 216 deg) - turn(rect(side, 1.8, center: [side / 2, 0]), 288 deg))
+  sketch shelf_plan on xy(top - 7) { shelf = (circle(r: side - 0.4) - circle(r: 9)) & sector() }
+  shelf = extrude(shelf_plan, 4.2)
+  sketch shelf_hole_plan on xy(top - 2.8) { opening = offset(room() & sector(), -2.4) }
+  shelf_hole = cut(shelf_hole_plan, depth: 4.3, draft: -32 deg)
+
+  // 種の形の穴。後ろの黒い筒が種に見える
+  let seed = formula(r, a, grow, is: turn(slot(from: [r - 2, 0], to: [r + 1.6, 0], width: 2 + grow, end_width: 4.6 + grow), a))
+  let trio = formula(is: seed(27, 0 deg, 0.6) + seed(46, 17 deg, 0.6) + seed(46, -17 deg, 0.6))
+  sketch floor_seeds_plan on xy(low + wall) { seeds = turn(trio(), 36 deg) + turn(trio(), 108 deg) + turn(trio(), 180 deg) + turn(trio(), 324 deg) }
+  floor_seeds = cut(floor_seeds_plan, depth: wall + 0.2)
+
+  let drop_seed = formula(is: slot(from: [0, -2], to: [0, 2.4], width: 5, end_width: 2.2))
+  sketch wall_seeds_plan on xz {
+    low_row = repeat(drop_seed(), at: [[154.85, 43], [187.17, 43], [-232.95, 43], [-200.63, 43], [-136.00, 43], [-103.68, 43], [57.90, 43], [90.22, 43]])
+    high_row = repeat(drop_seed(), at: [[142.73, 61], [171.01, 61], [199.29, 61], [239.68, 61], [-216.79, 61], [-188.51, 61], [-148.12, 61], [-119.84, 61], [-91.56, 61], [45.78, 61], [74.06, 61], [102.34, 61]])
+    third_row = repeat(drop_seed(), at: [[154.85, 79], [187.17, 79], [-232.95, 79], [-200.63, 79], [-136.00, 79], [-103.68, 79], [57.90, 79], [90.22, 79]])
+    fourth_row = repeat(drop_seed(), at: [[142.73, 97], [171.01, 97], [199.29, 97], [239.68, 97], [-216.79, 97], [-188.51, 97], [-148.12, 97], [-119.84, 97], [-91.56, 97], [45.78, 97], [74.06, 97], [102.34, 97]])
+  }
+  wall_seeds = cut(wall_seeds_plan, depth: wall + 0.6, wrap: wall_body.near([side * cos(20 deg), side * sin(20 deg), h]))
+
+  // 底の留め具が入る空間
+  sketch pocket_plan on xz { half = polygon([[0, low], [8.4, low], [8.4, 21], [0, 30]]) }
+  pocket = cut(pocket_plan, axis: y)
+
+  frame here = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, low], z: [0, 0, -1], x: [1, 0, 0])
+}

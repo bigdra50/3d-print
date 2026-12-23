@@ -1,0 +1,40 @@
+partdown 2
+part "スイカ 窓の赤い筒" {
+  use cup = part("melon_cup.part")
+  use lid = part("melon_lid.part")
+  material "PLA"
+  color "#d8383f"
+  made by print(walls: 3, infill: 15)
+  or made by print(process: "SLS"), material "PA12"
+
+  let low = 14.4
+  let t = cup.skin
+  let top = lid.top - 0.3
+  // 部屋の天井になる円板。平らな面を下にして刷る
+  sketch disc_plan on xy(low) { disc = circle(r: cup.neck - 1.4) }
+  disc = extrude(disc_plan, t)
+  let window = formula(grow, is: offset(round((circle(r: 65) - circle(r: 14)) & polygon([[0, 0], [120 * cos(224 deg), 120 * sin(224 deg)], [140 * cos(252 deg), 140 * sin(252 deg)], [120 * cos(280 deg), 120 * sin(280 deg)]]), 4), grow))
+  sketch tube_plan on xy(low) { tube = window(t) }
+  tube = extrude(tube_plan, top - low)
+  sketch window_plan on xy(top) { opening = window(0) }
+  window_hole = cut(window_plan)
+
+  // 種の形の穴。後ろの黒い筒が見える
+  let drop_seed = formula(x, y, is: slot(from: [x, y - 2], to: [x, y + 2.4], width: 5, end_width: 2.2))
+  sketch seeds_a_plan on place(origin: [0, 0, 0], z: [sin(224 deg), -cos(224 deg), 0], x: [cos(224 deg), sin(224 deg), 0]) { a = drop_seed(23, 30) + drop_seed(35, 23) + drop_seed(57, 30) }
+  seeds_a = cut(seeds_a_plan, depth: 7, both: true)
+  sketch seeds_b_plan on place(origin: [0, 0, 0], z: [sin(280 deg), -cos(280 deg), 0], x: [cos(280 deg), sin(280 deg), 0]) { b = drop_seed(25, 23) + drop_seed(36, 31) + drop_seed(57, 23) }
+  seeds_b = cut(seeds_b_plan, depth: 7, both: true)
+  sketch seeds_c_plan on place(origin: [70 * cos(252 deg), 70 * sin(252 deg), 0], z: [cos(252 deg), sin(252 deg), 0], x: [-sin(252 deg), cos(252 deg), 0]) { c = drop_seed(-19, 30) + drop_seed(-7, 23) + drop_seed(7, 30) + drop_seed(19, 23) }
+  seeds_c = cut(seeds_c_plan, depth: 14)
+
+  // 黒い芯の穴にはまる小さな山
+  let nub_at = formula(a, side, is: [46 * cos(a) + side * t * sin(a), 46 * sin(a) - side * t * cos(a), lid.latch_z])
+  sketch latch_a_plan on place(origin: nub_at(224 deg, 1), z: [sin(224 deg), -cos(224 deg), 0], x: [cos(224 deg), sin(224 deg), 0]) { nub = circle(d: 4.4) }
+  latch_a = extrude(latch_a_plan, 0.7, draft: 45 deg)
+  sketch latch_b_plan on place(origin: nub_at(280 deg, -1), z: [-sin(280 deg), cos(280 deg), 0], x: [cos(280 deg), sin(280 deg), 0]) { nub = circle(d: 4.4) }
+  latch_b = extrude(latch_b_plan, 0.7, draft: 45 deg)
+
+  frame here = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, low], z: [0, 0, -1], x: [1, 0, 0])
+}

@@ -1,0 +1,3191 @@
+{
+ "title": "Try it",
+ "show": "world",
+ "format": "2.122",
+ "physics": 6,
+ "result": "simulated",
+ "place": "desk",
+ "design": {
+  "fixed": true,
+  "hollow": [
+   "case_body",
+   "pot_body",
+   "pot_lid",
+   "drawer_low.tray",
+   "drawer_high.tray",
+   "stand_base",
+   "hexes",
+   "heart.box",
+   "heart.lid",
+   "cable_dock",
+   "tape_frame",
+   "battery_aa",
+   "battery_aaa"
+  ],
+  "flexible": [
+   "pot_lid"
+  ],
+  "bends": [
+   {
+    "part": "case_lid",
+    "from": [
+     -103,
+     35.9,
+     -3
+    ],
+    "to": [
+     -54,
+     49,
+     8
+    ]
+   },
+   {
+    "part": "case_lid",
+    "from": [
+     -103,
+     -49,
+     -3
+    ],
+    "to": [
+     -54,
+     -35.9,
+     8
+    ]
+   },
+   {
+    "part": "drawer_low.tray",
+    "from": [
+     -40,
+     6,
+     8
+    ],
+    "to": [
+     40,
+     31,
+     21
+    ]
+   },
+   {
+    "part": "drawer_high.tray",
+    "from": [
+     -40,
+     6,
+     8
+    ],
+    "to": [
+     40,
+     31,
+     21
+    ]
+   },
+   {
+    "part": "heart.lid",
+    "from": [
+     -82,
+     -8,
+     4
+    ],
+    "to": [
+     -74,
+     8,
+     24
+    ]
+   }
+  ]
+ },
+ "props": {
+  "mug": {
+   "model": "mug",
+   "at": [
+    -250,
+    125,
+    0
+   ],
+   "turn": [
+    0,
+    0,
+    30
+   ]
+  },
+  "plant": {
+   "model": "plant",
+   "at": [
+    225,
+    225,
+    0
+   ]
+  },
+  "pencil": {
+   "model": "pencil",
+   "at": [
+    -75,
+    -55,
+    4
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ]
+  },
+  "sd1": {
+   "grams": "2 g",
+   "material": "ABS",
+   "at": [
+    "case_body",
+    -55.9,
+    0,
+    2.3
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "shapes": [
+    {
+     "box": [
+      24,
+      32,
+      2.1
+     ],
+     "round": 1,
+     "color": "#2b2f36",
+     "at": [
+      0,
+      0,
+      1.05
+     ]
+    },
+    {
+     "box": [
+      18,
+      14,
+      0.3
+     ],
+     "round": 1,
+     "color": "#f4f1ea",
+     "at": [
+      0,
+      -5,
+      2.2
+     ],
+     "text": "64",
+     "ink": "#333333",
+     "ghost": true
+    }
+   ]
+  },
+  "sd2": {
+   "grams": "2 g",
+   "material": "ABS",
+   "at": [
+    "case_body",
+    -55.9,
+    0,
+    5
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "shapes": [
+    {
+     "box": [
+      24,
+      32,
+      2.1
+     ],
+     "round": 1,
+     "color": "#2f6db5",
+     "at": [
+      0,
+      0,
+      1.05
+     ]
+    },
+    {
+     "box": [
+      18,
+      14,
+      0.3
+     ],
+     "round": 1,
+     "color": "#f4f1ea",
+     "at": [
+      0,
+      -5,
+      2.2
+     ],
+     "text": "64",
+     "ink": "#333333",
+     "ghost": true
+    }
+   ]
+  },
+  "coin1": {
+   "model": "coin",
+   "at": [
+    "case_body",
+    0,
+    -3,
+    2.3
+   ]
+  },
+  "coin2": {
+   "model": "coin",
+   "at": [
+    "case_body",
+    0,
+    3,
+    4.6
+   ]
+  },
+  "bead1": {
+   "grams": "2 g",
+   "material": "wood",
+   "at": [
+    "pot_body",
+    14.6,
+    -10.6,
+    8.4
+   ],
+   "shapes": [
+    {
+     "ball": 12.4,
+     "color": "#d94f70"
+    }
+   ]
+  },
+  "bead2": {
+   "grams": "2 g",
+   "material": "wood",
+   "at": [
+    "pot_body",
+    14.6,
+    -10.6,
+    21
+   ],
+   "shapes": [
+    {
+     "ball": 12.4,
+     "color": "#4f8fd9"
+    }
+   ]
+  },
+  "bead3": {
+   "grams": "2 g",
+   "material": "wood",
+   "at": [
+    "pot_body",
+    14.6,
+    -10.6,
+    33.6
+   ],
+   "shapes": [
+    {
+     "ball": 12.4,
+     "color": "#f4f1ea"
+    }
+   ]
+  },
+  "bead4": {
+   "grams": "2 g",
+   "material": "wood",
+   "at": [
+    "pot_body",
+    14.6,
+    -10.6,
+    46.2
+   ],
+   "shapes": [
+    {
+     "ball": 12.4,
+     "color": "#d94f70"
+    }
+   ]
+  },
+  "bead5": {
+   "grams": "2 g",
+   "material": "wood",
+   "at": [
+    "pot_body",
+    14.6,
+    10.6,
+    8.4
+   ],
+   "shapes": [
+    {
+     "ball": 12.4,
+     "color": "#6bbf59"
+    }
+   ]
+  }
+ },
+ "grips": {
+  "case_lid": {
+   "kind": "finger",
+   "at": [
+    20,
+    0,
+    3
+   ],
+   "from": [
+    0.3,
+    -0.4,
+    1
+   ]
+  },
+  "pot_lid": {
+   "kind": "claw",
+   "at": [
+    0,
+    0,
+    9
+   ],
+   "from": [
+    0.2,
+    -0.5,
+    1
+   ]
+  },
+  "stand_leg": {
+   "kind": "finger",
+   "at": [
+    0,
+    -70,
+    1
+   ],
+   "from": [
+    0,
+    -1,
+    -0.3
+   ]
+  },
+  "melon.stem": {
+   "kind": "pinch",
+   "at": [
+    6,
+    0,
+    18
+   ],
+   "from": [
+    0,
+    -0.5,
+    1
+   ],
+   "thumb": [
+    0,
+    1,
+    0
+   ]
+  },
+  "drawer_high.tray": {
+   "kind": "pinch",
+   "at": [
+    22,
+    -30,
+    24
+   ],
+   "from": [
+    1,
+    -0.5,
+    0.7
+   ],
+   "thumb": [
+    0,
+    0,
+    1
+   ]
+  },
+  "gears.big": {
+   "kind": "finger",
+   "at": [
+    0,
+    -13,
+    2.5
+   ],
+   "from": [
+    0,
+    -1,
+    -0.4
+   ]
+  },
+  "heart.lid": {
+   "kind": "finger",
+   "at": [
+    -60,
+    -10,
+    0
+   ],
+   "from": [
+    0,
+    -0.4,
+    -1
+   ]
+  }
+ },
+ "camera": {
+  "from": [
+   14,
+   30
+  ],
+  "at": [
+   0,
+   -5,
+   30
+  ],
+  "span": 400
+ },
+ "scenes": [
+  {
+   "title": "スイカのポット",
+   "seconds": 10,
+   "camera": {
+    "from": [
+     -14,
+     52
+    ],
+    "at": [
+     345,
+     -265,
+     85
+    ],
+    "span": 350
+   },
+   "design": {
+    "fixed": true,
+    "hollow": [
+     "case_body",
+     "pot_body",
+     "pot_lid",
+     "drawer_low.tray",
+     "drawer_high.tray",
+     "stand_base",
+     "hexes",
+     "heart.box",
+     "heart.lid",
+     "cable_dock",
+     "tape_frame",
+     "battery_aa",
+     "battery_aaa",
+     "melon.rind",
+     "melon.liner",
+     "melon.lid",
+     "melon.cap",
+     "melon.core",
+     "melon.cup"
+    ],
+    "flexible": [
+     "pot_lid",
+     "melon.lid",
+     "melon.stem",
+     "melon.pin"
+    ],
+    "bends": [],
+    "standIns": {
+     "melon.rind": [],
+     "melon.cup": []
+    }
+   },
+   "props": {
+    "candy_a": {
+     "grams": "4 g",
+     "material": "wood",
+     "at": [
+      "melon.liner",
+      25.9,
+      -25.0,
+      15
+     ],
+     "shapes": [
+      {
+       "ball": 18,
+       "color": "#f4d35e"
+      }
+     ]
+    },
+    "candy_b": {
+     "grams": "4 g",
+     "material": "wood",
+     "at": [
+      "melon.liner",
+      34.6,
+      -9.9,
+      15
+     ],
+     "shapes": [
+      {
+       "ball": 18,
+       "color": "#f4f1ea"
+      }
+     ]
+    },
+    "candy_c": {
+     "grams": "4 g",
+     "material": "wood",
+     "at": [
+      "melon.liner",
+      42,
+      -28,
+      24
+     ],
+     "shapes": [
+      {
+       "ball": 18,
+       "color": "#4f8fd9"
+      }
+     ]
+    }
+   },
+   "steps": [
+    {
+     "t": 1.2,
+     "for": 1.8,
+     "drive": "melon.twist",
+     "to": 72,
+     "grip": "melon.stem",
+     "button": "次の部屋へ回す"
+    },
+    {
+     "t": 3.4,
+     "for": 1.2,
+     "camera": {
+      "from": [
+       30,
+       72
+      ],
+      "at": [
+       365,
+       -280,
+       115
+      ],
+      "span": 230
+     }
+    },
+    {
+     "t": 6.4,
+     "for": 1.8,
+     "drive": "melon.twist",
+     "to": 0,
+     "grip": "melon.stem",
+     "button": "切り身を見せて閉じる"
+    },
+    {
+     "t": 8.2,
+     "for": 1.2,
+     "camera": {
+      "from": [
+       -14,
+       52
+      ],
+      "at": [
+       345,
+       -265,
+       85
+      ],
+      "span": 350
+     }
+    }
+   ],
+   "expect": [
+    "joint of melon.twist under 2 deg",
+    "design stays upright",
+    "candy_a on melon.liner",
+    "candy_b on melon.liner",
+    "candy_c on melon.liner"
+   ]
+  },
+  {
+   "title": "引くとせり上がる",
+   "seconds": 9,
+   "camera": {
+    "from": [
+     32,
+     16
+    ],
+    "at": [
+     345,
+     -50,
+     55
+    ],
+    "span": 330
+   },
+   "design": {
+    "fixed": true,
+    "hollow": [
+     "lift.lift_body",
+     "lift.lift_tray",
+     "lift.lift_rack"
+    ],
+    "flexible": [
+     "lift.lift_rollers",
+     "lift.lift_rack"
+    ],
+    "bends": [],
+    "standIns": {
+     "lift.lift_tray": [
+      {
+       "box": [
+        150,
+        44,
+        1.6
+       ],
+       "at": [
+        0,
+        -22.6,
+        1.2
+       ]
+      },
+      {
+       "box": [
+        150,
+        2.4,
+        27
+       ],
+       "at": [
+        0,
+        -43.4,
+        14.4
+       ]
+      },
+      {
+       "box": [
+        150,
+        2.4,
+        27
+       ],
+       "at": [
+        0,
+        -1.8,
+        14.4
+       ]
+      },
+      {
+       "box": [
+        2.4,
+        44,
+        27
+       ],
+       "at": [
+        -73.8,
+        -22.6,
+        14.4
+       ]
+      },
+      {
+       "box": [
+        2.4,
+        44,
+        27
+       ],
+       "at": [
+        73.8,
+        -22.6,
+        14.4
+       ]
+      },
+      {
+       "box": [
+        2,
+        44,
+        27
+       ],
+       "at": [
+        -24.5,
+        -22.6,
+        14.4
+       ]
+      },
+      {
+       "box": [
+        2,
+        44,
+        27
+       ],
+       "at": [
+        24.5,
+        -22.6,
+        14.4
+       ]
+      },
+      {
+       "box": [
+        5,
+        80,
+        12
+       ],
+       "at": [
+        -72,
+        41,
+        6.6
+       ]
+      },
+      {
+       "box": [
+        5,
+        80,
+        12
+       ],
+       "at": [
+        72,
+        41,
+        6.6
+       ]
+      }
+     ]
+    }
+   },
+   "props": {
+    "pen1": {
+     "grams": "8 g",
+     "material": "ABS",
+     "at": [
+      "lift.lift_rack",
+      -51.52,
+      36.9,
+      2
+     ],
+     "shapes": [
+      {
+       "cylinder": [
+        8,
+        138
+       ],
+       "at": [
+        0,
+        0,
+        69.0
+       ],
+       "color": "#2b6cb0"
+      },
+      {
+       "cylinder": [
+        9,
+        30
+       ],
+       "at": [
+        0,
+        0,
+        123
+       ],
+       "color": "#2b6cb0",
+       "ghost": true
+      }
+     ]
+    },
+    "pen2": {
+     "grams": "8 g",
+     "material": "ABS",
+     "at": [
+      "lift.lift_rack",
+      -25.76,
+      36.9,
+      2
+     ],
+     "shapes": [
+      {
+       "cylinder": [
+        8,
+        142
+       ],
+       "at": [
+        0,
+        0,
+        71.0
+       ],
+       "color": "#d1495b"
+      },
+      {
+       "cylinder": [
+        9,
+        30
+       ],
+       "at": [
+        0,
+        0,
+        127
+       ],
+       "color": "#d1495b",
+       "ghost": true
+      }
+     ]
+    },
+    "pen3": {
+     "grams": "8 g",
+     "material": "ABS",
+     "at": [
+      "lift.lift_rack",
+      0.0,
+      36.9,
+      2
+     ],
+     "shapes": [
+      {
+       "cylinder": [
+        9,
+        135
+       ],
+       "at": [
+        0,
+        0,
+        67.5
+       ],
+       "color": "#2b2f36"
+      },
+      {
+       "cylinder": [
+        10,
+        30
+       ],
+       "at": [
+        0,
+        0,
+        120
+       ],
+       "color": "#2b2f36",
+       "ghost": true
+      }
+     ]
+    },
+    "tweezers": {
+     "grams": "15 g",
+     "material": "steel",
+     "at": [
+      "lift.lift_rack",
+      25.76,
+      36.9,
+      2
+     ],
+     "shapes": [
+      {
+       "box": [
+        8,
+        1.6,
+        120
+       ],
+       "at": [
+        0,
+        -3,
+        60
+       ],
+       "finish": "metal",
+       "color": "#b9c0c7"
+      },
+      {
+       "box": [
+        8,
+        1.6,
+        120
+       ],
+       "at": [
+        0,
+        3,
+        60
+       ],
+       "finish": "metal",
+       "color": "#b9c0c7"
+      },
+      {
+       "box": [
+        8,
+        7.6,
+        10
+       ],
+       "at": [
+        0,
+        0,
+        115
+       ],
+       "finish": "metal",
+       "color": "#b9c0c7"
+      }
+     ]
+    },
+    "ruler": {
+     "grams": "20 g",
+     "material": "steel",
+     "at": [
+      "lift.lift_body",
+      -10,
+      66,
+      2.8
+     ],
+     "shapes": [
+      {
+       "box": [
+        28,
+        1.2,
+        170
+       ],
+       "at": [
+        0,
+        0,
+        85
+       ],
+       "finish": "metal",
+       "color": "#c9ced4"
+      }
+     ]
+    },
+    "screw1": {
+     "grams": "2 g",
+     "material": "steel",
+     "at": [
+      "lift.lift_tray",
+      -52,
+      -24,
+      2.3
+     ],
+     "shapes": [
+      {
+       "cylinder": [
+        7,
+        3
+       ],
+       "at": [
+        0,
+        0,
+        1.5
+       ],
+       "finish": "metal",
+       "color": "#b9c0c7"
+      },
+      {
+       "cylinder": [
+        3.6,
+        9
+       ],
+       "at": [
+        0,
+        0,
+        7.5
+       ],
+       "finish": "metal",
+       "color": "#b9c0c7"
+      }
+     ]
+    },
+    "screw2": {
+     "grams": "2 g",
+     "material": "steel",
+     "at": [
+      "lift.lift_tray",
+      -42,
+      -29,
+      2.3
+     ],
+     "shapes": [
+      {
+       "cylinder": [
+        7,
+        3
+       ],
+       "at": [
+        0,
+        0,
+        1.5
+       ],
+       "finish": "metal",
+       "color": "#b9c0c7"
+      },
+      {
+       "cylinder": [
+        3.6,
+        9
+       ],
+       "at": [
+        0,
+        0,
+        7.5
+       ],
+       "finish": "metal",
+       "color": "#b9c0c7"
+      }
+     ]
+    },
+    "screw3": {
+     "grams": "2 g",
+     "material": "steel",
+     "at": [
+      "lift.lift_tray",
+      -37,
+      -24,
+      2.3
+     ],
+     "shapes": [
+      {
+       "cylinder": [
+        7,
+        3
+       ],
+       "at": [
+        0,
+        0,
+        1.5
+       ],
+       "finish": "metal",
+       "color": "#b9c0c7"
+      },
+      {
+       "cylinder": [
+        3.6,
+        9
+       ],
+       "at": [
+        0,
+        0,
+        7.5
+       ],
+       "finish": "metal",
+       "color": "#b9c0c7"
+      }
+     ]
+    },
+    "coin9": {
+     "model": "coin",
+     "at": [
+      "lift.lift_tray",
+      4,
+      -24,
+      2.3
+     ]
+    },
+    "pencil": null,
+    "sd1": null,
+    "sd2": null,
+    "coin1": null,
+    "coin2": null,
+    "bead1": null,
+    "bead2": null,
+    "bead3": null,
+    "bead4": null,
+    "bead5": null
+   },
+   "grips": {
+    "lift.lift_tray": {
+     "kind": "edge",
+     "at": [
+      0,
+      -43.5,
+      13
+     ],
+     "from": [
+      0,
+      -1,
+      0
+     ],
+     "thumb": [
+      0,
+      0,
+      1
+     ]
+    }
+   },
+   "steps": [
+    {
+     "t": 0.6,
+     "for": 1.6,
+     "drive": "lift.pull_tray",
+     "to": 0,
+     "grip": "lift.lift_tray",
+     "button": "トレイを押してしまう"
+    },
+    {
+     "t": 4.6,
+     "for": 1.8,
+     "drive": "lift.pull_tray",
+     "to": 52,
+     "grip": "lift.lift_tray",
+     "button": "トレイを引く"
+    }
+   ],
+   "expect": [
+    "joint of lift.pull_tray over 50 mm",
+    "pen1 on lift.lift_rack",
+    "tweezers on lift.lift_rack",
+    "ruler on lift.lift_body"
+   ]
+  },
+  {
+   "design": {
+    "fixed": true,
+    "hollow": [
+     "tape_frame",
+     "battery_aa"
+    ],
+    "flexible": [],
+    "bends": []
+   },
+   "title": "有孔ボードの3案",
+   "seconds": 13,
+   "camera": {
+    "from": [
+     -18,
+     12
+    ],
+    "at": [
+     15,
+     100,
+     105
+    ],
+    "span": 430
+   },
+   "magnets": {
+    "mags": {
+     "grade": "N35"
+    }
+   },
+   "steel": [
+    "bit1"
+   ],
+   "props": {
+    "roll1": {
+     "material": "paper",
+     "at": [
+      -82,
+      94,
+      158.4
+     ],
+     "turn": [
+      0,
+      90,
+      0
+     ],
+     "shapes": [
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        22.4,
+        0.0,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        0
+       ],
+       "color": "#e76f51",
+       "ghost": true
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        19.4,
+        11.2,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        30
+       ],
+       "color": "#e76f51",
+       "ghost": true
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        11.2,
+        19.4,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        60
+       ],
+       "color": "#e76f51",
+       "ghost": true
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        0.0,
+        22.4,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        90
+       ],
+       "color": "#e76f51",
+       "ghost": true
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        -11.2,
+        19.4,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        120
+       ],
+       "color": "#e76f51",
+       "ghost": true
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        -19.4,
+        11.2,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        150
+       ],
+       "color": "#e76f51",
+       "ghost": true
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        -22.4,
+        0.0,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        180
+       ],
+       "color": "#e76f51",
+       "ghost": true
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        -19.4,
+        -11.2,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        210
+       ],
+       "color": "#e76f51",
+       "ghost": true
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        -11.2,
+        -19.4,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        240
+       ],
+       "color": "#e76f51",
+       "ghost": true
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        -0.0,
+        -22.4,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        270
+       ],
+       "color": "#e76f51",
+       "ghost": true
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        11.2,
+        -19.4,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        300
+       ],
+       "color": "#e76f51",
+       "ghost": true
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        19.4,
+        -11.2,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        330
+       ],
+       "color": "#e76f51",
+       "ghost": true
+      }
+     ],
+     "on": "design",
+     "fixed": true
+    },
+    "roll2": {
+     "grams": "22 g",
+     "material": "paper",
+     "at": [
+      -60,
+      94,
+      158.4
+     ],
+     "turn": [
+      0,
+      90,
+      0
+     ],
+     "shapes": [
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        22.4,
+        0.0,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        0
+       ],
+       "color": "#f4d35e"
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        19.4,
+        11.2,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        30
+       ],
+       "color": "#f4d35e"
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        11.2,
+        19.4,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        60
+       ],
+       "color": "#f4d35e"
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        0.0,
+        22.4,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        90
+       ],
+       "color": "#f4d35e"
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        -11.2,
+        19.4,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        120
+       ],
+       "color": "#f4d35e"
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        -19.4,
+        11.2,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        150
+       ],
+       "color": "#f4d35e"
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        -22.4,
+        0.0,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        180
+       ],
+       "color": "#f4d35e"
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        -19.4,
+        -11.2,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        210
+       ],
+       "color": "#f4d35e"
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        -11.2,
+        -19.4,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        240
+       ],
+       "color": "#f4d35e"
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        -0.0,
+        -22.4,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        270
+       ],
+       "color": "#f4d35e"
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        11.2,
+        -19.4,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        300
+       ],
+       "color": "#f4d35e"
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        19.4,
+        -11.2,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        330
+       ],
+       "color": "#f4d35e"
+      }
+     ]
+    },
+    "roll3": {
+     "grams": "22 g",
+     "material": "paper",
+     "at": [
+      -38,
+      94,
+      158.4
+     ],
+     "turn": [
+      0,
+      90,
+      0
+     ],
+     "shapes": [
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        22.4,
+        0.0,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        0
+       ],
+       "color": "#6bbf59"
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        19.4,
+        11.2,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        30
+       ],
+       "color": "#6bbf59"
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        11.2,
+        19.4,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        60
+       ],
+       "color": "#6bbf59"
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        0.0,
+        22.4,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        90
+       ],
+       "color": "#6bbf59"
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        -11.2,
+        19.4,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        120
+       ],
+       "color": "#6bbf59"
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        -19.4,
+        11.2,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        150
+       ],
+       "color": "#6bbf59"
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        -22.4,
+        0.0,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        180
+       ],
+       "color": "#6bbf59"
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        -19.4,
+        -11.2,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        210
+       ],
+       "color": "#6bbf59"
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        -11.2,
+        -19.4,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        240
+       ],
+       "color": "#6bbf59"
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        -0.0,
+        -22.4,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        270
+       ],
+       "color": "#6bbf59"
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        11.2,
+        -19.4,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        300
+       ],
+       "color": "#6bbf59"
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        19.4,
+        -11.2,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        330
+       ],
+       "color": "#6bbf59"
+      }
+     ]
+    },
+    "roll4": {
+     "material": "paper",
+     "at": [
+      -16,
+      94,
+      158.4
+     ],
+     "turn": [
+      0,
+      90,
+      0
+     ],
+     "shapes": [
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        22.4,
+        0.0,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        0
+       ],
+       "color": "#d94f70",
+       "ghost": true
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        19.4,
+        11.2,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        30
+       ],
+       "color": "#d94f70",
+       "ghost": true
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        11.2,
+        19.4,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        60
+       ],
+       "color": "#d94f70",
+       "ghost": true
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        0.0,
+        22.4,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        90
+       ],
+       "color": "#d94f70",
+       "ghost": true
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        -11.2,
+        19.4,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        120
+       ],
+       "color": "#d94f70",
+       "ghost": true
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        -19.4,
+        11.2,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        150
+       ],
+       "color": "#d94f70",
+       "ghost": true
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        -22.4,
+        0.0,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        180
+       ],
+       "color": "#d94f70",
+       "ghost": true
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        -19.4,
+        -11.2,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        210
+       ],
+       "color": "#d94f70",
+       "ghost": true
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        -11.2,
+        -19.4,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        240
+       ],
+       "color": "#d94f70",
+       "ghost": true
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        -0.0,
+        -22.4,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        270
+       ],
+       "color": "#d94f70",
+       "ghost": true
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        11.2,
+        -19.4,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        300
+       ],
+       "color": "#d94f70",
+       "ghost": true
+      },
+      {
+       "box": [
+        14,
+        8.6,
+        15
+       ],
+       "at": [
+        19.4,
+        -11.2,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        330
+       ],
+       "color": "#d94f70",
+       "ghost": true
+      }
+     ],
+     "on": "design",
+     "fixed": true
+    },
+    "strip": {
+     "on": "tape_frame",
+     "fixed": true,
+     "shapes": [
+      {
+       "box": [
+        15,
+        46,
+        0.3
+       ],
+       "at": [
+        -20,
+        -58.8,
+        10.25
+       ],
+       "color": "#f4d35e",
+       "ghost": true
+      }
+     ]
+    },
+    "aa0": {
+     "grams": "23 g",
+     "material": "aluminum",
+     "friction": 0.3,
+     "at": [
+      60,
+      118.7,
+      98.4
+     ],
+     "turn": [
+      0,
+      90,
+      0
+     ],
+     "shapes": [
+      {
+       "cylinder": [
+        14.5,
+        49.0
+       ],
+       "color": "#2b2f36",
+       "finish": "gloss",
+       "at": [
+        0,
+        0,
+        -0.75
+       ]
+      },
+      {
+       "cylinder": [
+        5.51,
+        1.5
+       ],
+       "at": [
+        0,
+        0,
+        24.5
+       ],
+       "finish": "metal",
+       "color": "#c9ced4"
+      }
+     ]
+    },
+    "aa1": {
+     "grams": "23 g",
+     "material": "aluminum",
+     "friction": 0.3,
+     "at": [
+      60,
+      120,
+      113.1
+     ],
+     "turn": [
+      0,
+      90,
+      0
+     ],
+     "shapes": [
+      {
+       "cylinder": [
+        14.5,
+        49.0
+       ],
+       "color": "#2b2f36",
+       "finish": "gloss",
+       "at": [
+        0,
+        0,
+        -0.75
+       ]
+      },
+      {
+       "cylinder": [
+        5.51,
+        1.5
+       ],
+       "at": [
+        0,
+        0,
+        24.5
+       ],
+       "finish": "metal",
+       "color": "#c9ced4"
+      }
+     ]
+    },
+    "aa2": {
+     "grams": "23 g",
+     "material": "aluminum",
+     "friction": 0.3,
+     "at": [
+      60,
+      120,
+      127.8
+     ],
+     "turn": [
+      0,
+      90,
+      0
+     ],
+     "shapes": [
+      {
+       "cylinder": [
+        14.5,
+        49.0
+       ],
+       "color": "#2b2f36",
+       "finish": "gloss",
+       "at": [
+        0,
+        0,
+        -0.75
+       ]
+      },
+      {
+       "cylinder": [
+        5.51,
+        1.5
+       ],
+       "at": [
+        0,
+        0,
+        24.5
+       ],
+       "finish": "metal",
+       "color": "#c9ced4"
+      }
+     ]
+    },
+    "aa3": {
+     "grams": "23 g",
+     "material": "aluminum",
+     "friction": 0.3,
+     "at": [
+      60,
+      120,
+      142.5
+     ],
+     "turn": [
+      0,
+      90,
+      0
+     ],
+     "shapes": [
+      {
+       "cylinder": [
+        14.5,
+        49.0
+       ],
+       "color": "#2b2f36",
+       "finish": "gloss",
+       "at": [
+        0,
+        0,
+        -0.75
+       ]
+      },
+      {
+       "cylinder": [
+        5.51,
+        1.5
+       ],
+       "at": [
+        0,
+        0,
+        24.5
+       ],
+       "finish": "metal",
+       "color": "#c9ced4"
+      }
+     ]
+    },
+    "aa4": {
+     "grams": "23 g",
+     "material": "aluminum",
+     "friction": 0.3,
+     "at": [
+      60,
+      120,
+      157.2
+     ],
+     "turn": [
+      0,
+      90,
+      0
+     ],
+     "shapes": [
+      {
+       "cylinder": [
+        14.5,
+        49.0
+       ],
+       "color": "#2b2f36",
+       "finish": "gloss",
+       "at": [
+        0,
+        0,
+        -0.75
+       ]
+      },
+      {
+       "cylinder": [
+        5.51,
+        1.5
+       ],
+       "at": [
+        0,
+        0,
+        24.5
+       ],
+       "finish": "metal",
+       "color": "#c9ced4"
+      }
+     ]
+    },
+    "aaa0": {
+     "material": "aluminum",
+     "friction": 0.3,
+     "at": [
+      120,
+      121,
+      140.4
+     ],
+     "turn": [
+      0,
+      90,
+      0
+     ],
+     "shapes": [
+      {
+       "cylinder": [
+        10.5,
+        43.0
+       ],
+       "color": "#c1440e",
+       "finish": "gloss",
+       "at": [
+        0,
+        0,
+        -0.75
+       ],
+       "ghost": true
+      },
+      {
+       "cylinder": [
+        3.99,
+        1.5
+       ],
+       "at": [
+        0,
+        0,
+        21.5
+       ],
+       "finish": "metal",
+       "color": "#c9ced4",
+       "ghost": true
+      }
+     ],
+     "on": "design",
+     "fixed": true
+    },
+    "aaa1": {
+     "material": "aluminum",
+     "friction": 0.3,
+     "at": [
+      120,
+      122.2,
+      151.1
+     ],
+     "turn": [
+      0,
+      90,
+      0
+     ],
+     "shapes": [
+      {
+       "cylinder": [
+        10.5,
+        43.0
+       ],
+       "color": "#c1440e",
+       "finish": "gloss",
+       "at": [
+        0,
+        0,
+        -0.75
+       ],
+       "ghost": true
+      },
+      {
+       "cylinder": [
+        3.99,
+        1.5
+       ],
+       "at": [
+        0,
+        0,
+        21.5
+       ],
+       "finish": "metal",
+       "color": "#c9ced4",
+       "ghost": true
+      }
+     ],
+     "on": "design",
+     "fixed": true
+    },
+    "aaa2": {
+     "material": "aluminum",
+     "friction": 0.3,
+     "at": [
+      120,
+      122.2,
+      161.8
+     ],
+     "turn": [
+      0,
+      90,
+      0
+     ],
+     "shapes": [
+      {
+       "cylinder": [
+        10.5,
+        43.0
+       ],
+       "color": "#c1440e",
+       "finish": "gloss",
+       "at": [
+        0,
+        0,
+        -0.75
+       ],
+       "ghost": true
+      },
+      {
+       "cylinder": [
+        3.99,
+        1.5
+       ],
+       "at": [
+        0,
+        0,
+        21.5
+       ],
+       "finish": "metal",
+       "color": "#c9ced4",
+       "ghost": true
+      }
+     ],
+     "on": "design",
+     "fixed": true
+    },
+    "aaa3": {
+     "material": "aluminum",
+     "friction": 0.3,
+     "at": [
+      120,
+      122.2,
+      172.5
+     ],
+     "turn": [
+      0,
+      90,
+      0
+     ],
+     "shapes": [
+      {
+       "cylinder": [
+        10.5,
+        43.0
+       ],
+       "color": "#c1440e",
+       "finish": "gloss",
+       "at": [
+        0,
+        0,
+        -0.75
+       ],
+       "ghost": true
+      },
+      {
+       "cylinder": [
+        3.99,
+        1.5
+       ],
+       "at": [
+        0,
+        0,
+        21.5
+       ],
+       "finish": "metal",
+       "color": "#c9ced4",
+       "ghost": true
+      }
+     ],
+     "on": "design",
+     "fixed": true
+    },
+    "aaa4": {
+     "material": "aluminum",
+     "friction": 0.3,
+     "at": [
+      120,
+      122.2,
+      183.2
+     ],
+     "turn": [
+      0,
+      90,
+      0
+     ],
+     "shapes": [
+      {
+       "cylinder": [
+        10.5,
+        43.0
+       ],
+       "color": "#c1440e",
+       "finish": "gloss",
+       "at": [
+        0,
+        0,
+        -0.75
+       ],
+       "ghost": true
+      },
+      {
+       "cylinder": [
+        3.99,
+        1.5
+       ],
+       "at": [
+        0,
+        0,
+        21.5
+       ],
+       "finish": "metal",
+       "color": "#c9ced4",
+       "ghost": true
+      }
+     ],
+     "on": "design",
+     "fixed": true
+    },
+    "mags": {
+     "on": "magnet_front",
+     "fixed": true,
+     "material": "N35",
+     "copies": [
+      {
+       "at": [
+        -27.75,
+        -5.5,
+        -5.1
+       ],
+       "turn": [
+        90,
+        0,
+        0
+       ]
+      },
+      {
+       "at": [
+        -9.25,
+        -5.5,
+        -5.1
+       ],
+       "turn": [
+        90,
+        0,
+        0
+       ]
+      },
+      {
+       "at": [
+        9.25,
+        -5.5,
+        -5.1
+       ],
+       "turn": [
+        90,
+        0,
+        0
+       ]
+      },
+      {
+       "at": [
+        27.75,
+        -5.5,
+        -5.1
+       ],
+       "turn": [
+        90,
+        0,
+        0
+       ]
+      },
+      {
+       "at": [
+        -27.75,
+        -5.5,
+        -27.1
+       ],
+       "turn": [
+        90,
+        0,
+        0
+       ]
+      },
+      {
+       "at": [
+        -9.25,
+        -5.5,
+        -27.1
+       ],
+       "turn": [
+        90,
+        0,
+        0
+       ]
+      },
+      {
+       "at": [
+        9.25,
+        -5.5,
+        -27.1
+       ],
+       "turn": [
+        90,
+        0,
+        0
+       ]
+      },
+      {
+       "at": [
+        27.75,
+        -5.5,
+        -27.1
+       ],
+       "turn": [
+        90,
+        0,
+        0
+       ]
+      }
+     ],
+     "shapes": [
+      {
+       "cylinder": [
+        13,
+        2
+       ],
+       "finish": "metal",
+       "color": "#c9ced4"
+      }
+     ]
+    },
+    "bit1": {
+     "grams": "5 g",
+     "material": "steel",
+     "at": [
+      -49.25,
+      40,
+      3.4
+     ],
+     "turn": [
+      0,
+      90,
+      0
+     ],
+     "shapes": [
+      {
+       "cylinder": [
+        6.3,
+        14
+       ],
+       "finish": "metal",
+       "at": [
+        0,
+        0,
+        -5.5
+       ]
+      },
+      {
+       "cylinder": [
+        4,
+        11
+       ],
+       "finish": "metal",
+       "at": [
+        0,
+        0,
+        7
+       ]
+      }
+     ]
+    },
+    "sd1": null,
+    "sd2": null,
+    "coin1": null,
+    "coin2": null,
+    "bead1": null,
+    "bead2": null,
+    "bead3": null,
+    "bead4": null,
+    "bead5": null
+   },
+   "steps": [
+    {
+     "t": 0.6,
+     "for": 0.5,
+     "push": [
+      "roll3",
+      0,
+      0,
+      24
+     ],
+     "force": [
+      0,
+      "-1 N",
+      0
+     ],
+     "button": "テープを回す"
+    },
+    {
+     "t": 2,
+     "for": 1,
+     "carry": "aa0",
+     "to": [
+      60,
+      85,
+      112
+     ],
+     "lift": 0,
+     "button": "電池を1本取る"
+    },
+    {
+     "t": 6,
+     "for": 1.6,
+     "carry": "bit1",
+     "to": [
+      -49.25,
+      119,
+      68.7
+     ],
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "lift": 0,
+     "button": "ビットをくっつける"
+    }
+   ]
+  },
+  {
+   "title": "新しい4案",
+   "seconds": 12,
+   "camera": {
+    "from": [
+     10,
+     28
+    ],
+    "at": [
+     15,
+     -170,
+     35
+    ],
+    "span": 520
+   },
+   "props": {
+    "pencil": {
+     "model": "pencil",
+     "at": [
+      75,
+      -300,
+      4
+     ],
+     "turn": [
+      0,
+      0,
+      8
+     ]
+    },
+    "phone": {
+     "model": "phone",
+     "at": [
+      -130,
+      -300,
+      1
+     ],
+     "turn": [
+      0,
+      0,
+      0
+     ]
+    },
+    "die2": {
+     "model": "die",
+     "at": [
+      "hexes[1]",
+      0,
+      0,
+      3
+     ]
+    },
+    "coin3": {
+     "model": "coin",
+     "at": [
+      "hexes[0]",
+      0,
+      0,
+      2.6
+     ]
+    },
+    "candy": {
+     "grams": "4 g",
+     "material": "wood",
+     "at": [
+      "heart.box",
+      30,
+      0,
+      9.2
+     ],
+     "shapes": [
+      {
+       "ball": 14,
+       "color": "#d94f70"
+      }
+     ]
+    },
+    "candy2": {
+     "grams": "4 g",
+     "material": "wood",
+     "at": [
+      "heart.box",
+      54,
+      0,
+      9.2
+     ],
+     "shapes": [
+      {
+       "ball": 14,
+       "color": "#f4d35e"
+      }
+     ]
+    },
+    "candy3": {
+     "grams": "4 g",
+     "material": "wood",
+     "at": [
+      "heart.box",
+      30,
+      26,
+      9.2
+     ],
+     "shapes": [
+      {
+       "ball": 14,
+       "color": "#4f8fd9"
+      }
+     ]
+    },
+    "cables": {
+     "on": "cable_dock",
+     "fixed": true,
+     "shapes": [
+      {
+       "tube": [
+        [
+         -42,
+         -20,
+         5.6
+        ],
+        [
+         -42,
+         0,
+         5.6
+        ],
+        [
+         -42,
+         14,
+         5.6
+        ],
+        [
+         -42,
+         40,
+         3
+        ],
+        [
+         -36,
+         90,
+         2
+        ]
+       ],
+       "d": 3.6,
+       "color": "#f4f1ea",
+       "finish": "matte",
+       "ghost": true
+      },
+      {
+       "box": [
+        12,
+        20,
+        6.6
+       ],
+       "round": 2.5,
+       "at": [
+        -42,
+        -24,
+        5.6
+       ],
+       "color": "#f4f1ea",
+       "ghost": true
+      },
+      {
+       "box": [
+        8.3,
+        8,
+        2.5
+       ],
+       "round": 1.2,
+       "at": [
+        -42,
+        -37,
+        5.6
+       ],
+       "finish": "metal",
+       "color": "#c9ced4",
+       "ghost": true
+      },
+      {
+       "tube": [
+        [
+         -22,
+         -20,
+         5.6
+        ],
+        [
+         -22,
+         0,
+         5.6
+        ],
+        [
+         -22,
+         14,
+         5.6
+        ],
+        [
+         -22,
+         40,
+         3
+        ],
+        [
+         -16,
+         90,
+         2
+        ]
+       ],
+       "d": 3.6,
+       "color": "#333a44",
+       "finish": "matte",
+       "ghost": true
+      },
+      {
+       "box": [
+        12,
+        20,
+        6.6
+       ],
+       "round": 2.5,
+       "at": [
+        -22,
+        -24,
+        5.6
+       ],
+       "color": "#333a44",
+       "ghost": true
+      },
+      {
+       "box": [
+        8.3,
+        8,
+        2.5
+       ],
+       "round": 1.2,
+       "at": [
+        -22,
+        -37,
+        5.6
+       ],
+       "finish": "metal",
+       "color": "#c9ced4",
+       "ghost": true
+      },
+      {
+       "tube": [
+        [
+         18,
+         -20,
+         5.6
+        ],
+        [
+         18,
+         0,
+         5.6
+        ],
+        [
+         18,
+         14,
+         5.6
+        ],
+        [
+         18,
+         40,
+         3
+        ],
+        [
+         24,
+         90,
+         2
+        ]
+       ],
+       "d": 3.6,
+       "color": "#e4572e",
+       "finish": "matte",
+       "ghost": true
+      },
+      {
+       "box": [
+        12,
+        20,
+        6.6
+       ],
+       "round": 2.5,
+       "at": [
+        18,
+        -24,
+        5.6
+       ],
+       "color": "#e4572e",
+       "ghost": true
+      },
+      {
+       "box": [
+        8.3,
+        8,
+        2.5
+       ],
+       "round": 1.2,
+       "at": [
+        18,
+        -37,
+        5.6
+       ],
+       "finish": "metal",
+       "color": "#c9ced4",
+       "ghost": true
+      }
+     ]
+    }
+   },
+   "steps": [
+    {
+     "t": 0.6,
+     "for": 1.2,
+     "drive": "stand_open",
+     "to": 110,
+     "hand": false,
+     "button": "スマホを立てる"
+    },
+    {
+     "t": 2,
+     "for": 2,
+     "carry": "phone",
+     "to": [
+      -130,
+      -110.5,
+      75
+     ],
+     "turn": [
+      69,
+      0,
+      0
+     ],
+     "lift": 40
+    },
+    {
+     "t": 6,
+     "for": 1.6,
+     "drive": "heart.swing",
+     "to": 180,
+     "grip": "heart.lid",
+     "button": "ふたを閉じる"
+    },
+    {
+     "t": 9,
+     "for": 1.6,
+     "drive": "heart.swing",
+     "to": 0,
+     "grip": "heart.lid",
+     "button": "ふたを開く"
+    }
+   ]
+  },
+  {
+   "title": "はじめの4案",
+   "seconds": 14,
+   "camera": {
+    "from": [
+     14,
+     34
+    ],
+    "at": [
+     -75,
+     -10,
+     25
+    ],
+    "span": 560
+   },
+   "steps": [
+    {
+     "t": 0.6,
+     "for": 1.2,
+     "drive": "case_slide",
+     "to": 0,
+     "grip": "case_lid",
+     "button": "ふたを閉める"
+    },
+    {
+     "t": 2.6,
+     "for": 1.2,
+     "drive": "case_slide",
+     "to": 118,
+     "grip": "case_lid",
+     "button": "ふたを開ける"
+    },
+    {
+     "t": 4.8,
+     "for": 1.4,
+     "drive": "pot_twist",
+     "to": 144,
+     "grip": "pot_lid",
+     "button": "次の部屋へ回す"
+    },
+    {
+     "t": 7.2,
+     "for": 1,
+     "drive": "drawer_high.slide",
+     "to": 40,
+     "grip": "drawer_high.tray",
+     "button": "引き出しを開ける"
+    },
+    {
+     "t": 9.2,
+     "for": 1,
+     "drive": "drawer_high.slide",
+     "to": 0,
+     "grip": "drawer_high.tray",
+     "button": "引き出しを閉める"
+    },
+    {
+     "t": 11,
+     "for": 2.4,
+     "drive": "gears.turn",
+     "to": 360,
+     "hand": false,
+     "button": "歯車を回す"
+    }
+   ]
+  }
+ ]
+}

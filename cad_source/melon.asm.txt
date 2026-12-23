@@ -1,0 +1,22 @@
+partdown 2
+assembly "スイカ" {
+  use cup = part("melon_cup.part")
+  use rind = part("melon_rind.part")
+  use liner = part("melon_liner.part")
+  use seeds = part("melon_seeds.part")
+  use slice = part("melon_slice.part")
+  use pin = part("melon_pin.part")
+  use lid = part("melon_lid.part")
+  use cap = part("melon_cap.part")
+  use core = part("melon_core.part")
+  use stem = part("melon_stem.part")
+  joint rind_on = fixed(cup.here, rind.here, same_way: true)
+  joint liner_in = fixed(cup.here, liner.here, same_way: true)
+  joint seeds_in = fixed(cup.here, seeds.here, same_way: true)
+  joint slice_in = fixed(cup.here, slice.here, same_way: true)
+  joint pin_in = fixed(cup.here, pin.here, same_way: true)
+  joint twist = revolute(cup.axle, lid.bore_at, same_way: true, limit: 0..288 deg, at: 0 deg)
+  joint cap_on = fixed(lid.bore_at, cap.here, same_way: true)
+  joint core_in = fixed(lid.bore_at, core.here, same_way: true)
+  joint stem_on = fixed(lid.crown, stem.here, same_way: true)
+}

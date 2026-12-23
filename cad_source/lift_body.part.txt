@@ -1,0 +1,57 @@
+partdown 2
+part "せり上がる収納の本体" {
+  material "PLA"
+  color "#64788a"
+  made by print(walls: 3, infill: 15)
+  or made by print(process: "SLS"), material "PA12"
+
+  param wide: length = 150 in 120..170 "全体の幅"
+  param tall: length = 58 in 52..75 "本体の高さ"
+  param rack_deep: length = 46 in 40..56 "せり上がる段の奥行き"
+  param lift: length = 30 in 20..34 "せり上がる高さ"
+  param travel: length = 52 in 48..58 "トレイを引く長さ"
+  param roller_d: length = 10.4 in 9..12 "ころの外径"
+  param pin_d: length = 6 in 5..7 "軸の太さ"
+  param play: length = 0.4 in 0.2..0.7 "すべる所のすき間"
+
+  // トレイの横板と寸法を共有する
+  let arm_t = 6
+  let half = wide / 2 - arm_t - play
+  let wall = 3
+  let floor_t = 2.6
+  // トレイの横板の、溝の外側に残す厚さ
+  let skin = 1.8
+  let inner = half - wall
+  let bay_front = 2.4
+  let bay_back = bay_front + rack_deep + 2 * play
+  let pin_y = bay_front + play + 18
+  let deep = pin_y + travel + roller_d / 2 + 4
+  // 溝の下に残すトレイの厚さ。薄いと横板の付け根で折れる
+  let under = 4.6
+  let pin_z = under + roller_d / 2
+
+  // 外の箱
+  sketch box_plan on xy { outline = rect(2 * half, deep, center: [0, deep / 2], corner: 2.5) }
+  box = extrude(box_plan, tall)
+
+  // せり上がる段が入る井戸
+  sketch bay_plan on box.top { bay = rect(2 * inner, bay_back - bay_front, center: [0, (bay_front + bay_back) / 2]) }
+  bay = cut(bay_plan, depth: tall - floor_t)
+
+  // 定規やはさみを立てる、動かない奥の部屋
+  sketch rear_plan on box.top { rear = rect(2 * inner, deep - bay_back - 4.4, center: [0, (bay_back + 2 + deep - 2.4) / 2], corner: 4) }
+  rear_room = cut(rear_plan, depth: tall - floor_t)
+
+  // 段の軸が上下する溝。上が開いていて、段を上から入れられる
+  sketch guide_plan on yz { guide = rect(pin_d + 2 * play, tall, center: [pin_y, pin_z - pin_d / 2 - 1.2 + tall / 2]) }
+  guides = cut(guide_plan)
+
+  // 前の段の中身が見える切り欠き
+  sketch window_plan on xz { notch = rect(2 * inner - 36, 40, center: [0, tall - 11 + 20], corner: 8) }
+  front_notch = cut(window_plan, depth: bay_front + 0.1)
+
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame pull = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame rise = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(box.bottom, at: [0, -deep / 2])
+}

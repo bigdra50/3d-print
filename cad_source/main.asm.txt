@@ -1,0 +1,125 @@
+partdown 2
+assembly "MakerWorld 候補 12 案" {
+  use case_body = part("case_body.part")
+  use case_lid = part("case_lid.part")
+  use pot_body = part("pot_body.part")
+  use pot_lid = part("pot_lid.part")
+  use drawer_low = assembly("drawer.asm")
+  use drawer_high = assembly("drawer.asm")
+  use gears = assembly("gear.asm")
+  use stand_base = part("stand_base.part")
+  use stand_leg = part("stand_leg.part")
+  use hexes = part("hex_tray.part", copies: 3)
+  use heart = assembly("heart.asm")
+  use cable_dock = part("cable_dock.part")
+  use pegboard = part("pegboard.part")
+  use tape_frame = part("tape_frame.part")
+  use tape_bar = part("tape_bar.part")
+  use tape_cutter = part("tape_cutter.part")
+  use blade_fine = part("tape_cutter.part", blade: 1, trial: 1)
+  use blade_mid = part("tape_cutter.part", blade: 2, trial: 1)
+  use blade_wide = part("tape_cutter.part", blade: 3, trial: 1)
+  use battery_aa = part("battery_box.part")
+  use battery_aaa = part("battery_box.part", cell_d: 10.5, cell_long: 44.5)
+  use magnet_front = part("magnet_front.part")
+  use magnet_back = part("magnet_back.part")
+  use peg_hook = part("peg_hook.part")
+  use lift = assembly("lift.asm")
+  use lift_test = assembly("lift_test.asm")
+
+  // 案1 スライドケース
+  frame case_spot = place(origin: [-240, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame case_seat = place(origin: [-240, 0, 32], z: [1, 0, 0], x: [0, 1, 0])
+  joint case_place = fixed(case_seat, case_body.rail, same_way: true)
+  joint case_slide = prismatic(case_body.rail, case_lid.runner, same_way: true, limit: 0..118, at: 118)
+
+  // 案2 回転ポット
+  frame pot_spot = place(origin: [15, 0, 40.3], z: [0, 0, 1], x: [1, 0, 0])
+  joint pot_place = fixed(pot_spot, pot_body.axle, same_way: true)
+  joint pot_twist = revolute(pot_body.axle, pot_lid.bore, same_way: true, limit: 0..288 deg, at: 72 deg)
+
+  // 案3 積みかさね引き出し。1段ずつ組んだまま刷る
+  frame drawer_spot = place(origin: [95, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint drawer_place = fixed(drawer_spot, drawer_low.shell.foot, same_way: true)
+  joint drawer_stack = fixed(drawer_low.shell.head, drawer_high.shell.foot, same_way: true)
+
+  // 案4 歯車キーホルダー。4つの部品を組んだまま刷る
+  // why: 枠を下にして置く。刷る向きのまま置くと、歯車が机にすれて回らない
+  frame gear_spot = place(origin: [165, -10, 8.4], z: [0, 0, -1], x: [-1, 0, 0])
+  joint gear_place = fixed(gear_spot, gears.base.pins_at, same_way: true)
+
+  // 案5 折りたたみスマホスタンド
+  // why: 組んだまま刷るので、閉じた姿勢 0 のままにする。0 以外だと印刷ファイルが開いた形になる
+  frame stand_spot = place(origin: [-130, -130, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint stand_place = fixed(stand_spot, stand_base.foot, same_way: true)
+  joint stand_open = revolute(stand_base.pivot, stand_leg.axle, same_way: true, limit: 0..110 deg, at: 0 deg)
+  pose stand_up = [stand_open: 110 deg]
+
+  // 案6 連結六角トレイ
+  frame hex_spot = place(origin: [-55, -165, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint hex_place = fixed(hex_spot, hexes[0].here, same_way: true)
+  joint hex_right = fixed(hexes[0].next_right, hexes[1].here, same_way: true)
+  joint hex_up = fixed(hexes[0].next_up, hexes[2].here, same_way: true)
+
+  // 案7 ハートの小箱。ふたを開いて並べたまま刷る
+  frame heart_spot = place(origin: [95, -225, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint heart_place = fixed(heart_spot, heart.box.foot, same_way: true)
+
+  // 案8 矢羽根ケーブルドック
+  frame dock_spot = place(origin: [200, -130, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint dock_place = fixed(dock_spot, cable_dock.foot, same_way: true)
+
+  // 有孔ボードの見本
+  frame board_spot = place(origin: [20, 130, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint board_place = fixed(board_spot, pegboard.foot, same_way: true)
+
+  // 案9 マステの回転バー
+  frame tape_spot = place(origin: [-40, 130, 173.8], z: [0, 0, 1], x: [1, 0, 0])
+  joint tape_place = fixed(tape_spot, tape_frame.seat, same_way: true)
+  joint tape_bar_in = prismatic(tape_frame.bar_seat, tape_bar.seat, same_way: true, limit: 0..30, at: 0)
+  joint tape_cutter_in = prismatic(tape_frame.cutter_seat, tape_cutter.seat, same_way: true, limit: 0..70, at: 0)
+
+  // マステの刃の試し刷り。間隔と角度が違う3種類
+  frame fine_spot = place(origin: [-146, 95, 20], z: [0, 0, 1], x: [1, 0, 0])
+  joint fine_place = fixed(fine_spot, blade_fine.seat, same_way: true)
+  frame mid_spot = place(origin: [-116, 95, 20], z: [0, 0, 1], x: [1, 0, 0])
+  joint mid_place = fixed(mid_spot, blade_mid.seat, same_way: true)
+  frame wide_spot = place(origin: [-86, 95, 20], z: [0, 0, 1], x: [1, 0, 0])
+  joint wide_place = fixed(wide_spot, blade_wide.seat, same_way: true)
+
+  // 案10 電池ディスペンサー(単3と単4)
+  frame aa_spot = place(origin: [60, 130, 173.8], z: [0, 0, 1], x: [1, 0, 0])
+  joint aa_place = fixed(aa_spot, battery_aa.seat, same_way: true)
+  frame aaa_spot = place(origin: [120, 130, 193.8], z: [0, 0, 1], x: [1, 0, 0])
+  joint aaa_place = fixed(aaa_spot, battery_aaa.seat, same_way: true)
+
+  // 案11 マグネット化プレート
+  frame magnet_spot = place(origin: [-40, 130, 73.8], z: [0, 0, 1], x: [1, 0, 0])
+  joint magnet_place = fixed(magnet_spot, magnet_back.seat, same_way: true)
+  joint magnet_slide = prismatic(magnet_back.seat, magnet_front.seat, same_way: true, limit: 0..50, at: 0)
+
+  // 案12 引くとせり上がる収納
+  frame lift_spot = place(origin: [345, -40, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint lift_place = fixed(lift_spot, lift.lift_body.foot, same_way: true)
+
+  // せり上がる収納の溝の試し刷り。本体と同じ形から切り出す
+  frame lift_test_spot = place(origin: [475, -40, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint lift_test_place = fixed(lift_test_spot, lift_test.lift_test_wall.foot, same_way: true)
+
+  // 共通フックの試し刷り
+  frame test_spot = place(origin: [140, 130, 53.8], z: [0, 0, 1], x: [1, 0, 0])
+  joint test_place = fixed(test_spot, peg_hook.seat, same_way: true)
+
+  // 回転ポットのスイカ版。3色の部品を重ねる
+  use melon = assembly("melon.asm")
+  frame melon_spot = place(origin: [345, -260, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint melon_place = fixed(melon_spot, melon.cup.here, same_way: true)
+
+  // ふたをはめたまま立てて刷るケース。最大の大きさと、すき間を確かめる小さい試作
+  use onepiece = assembly("inplace.asm")
+  use onepiece_test = assembly("inplace.asm", length: 90, width: 60, height: 30)
+  frame onepiece_spot = place(origin: [-440, -40, 0], z: [0, 0, 1], x: [0, -1, 0])
+  joint onepiece_place = fixed(onepiece_spot, onepiece.base.here, same_way: true)
+  frame onepiece_test_spot = place(origin: [-290, -130, 0], z: [0, 0, 1], x: [0, -1, 0])
+  joint onepiece_test_place = fixed(onepiece_test_spot, onepiece_test.base.here, same_way: true)
+}

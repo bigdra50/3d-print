@@ -1,0 +1,40 @@
+partdown 2
+part "マグネット化プレート 背板" {
+  use peg = part("peg_hook.part")
+  material "PLA"
+  color "#3d405b"
+  made by print(walls: 4, infill: 30)
+
+  // 共通フック。寸法は試し刷りのフックと同じ
+  let top = peg.top
+  let reach = peg.board_t + 0.4
+  let hook_x = peg.pitch / 2
+  let hook_w = peg.hook_w
+  sketch hook_side on yz(-hook_x) {
+    hook = polygon([[-2, top], [0, top], [reach + 3, top - reach - 3], [reach + 3, -peg.drop], [reach + 1, -peg.drop], [reach, 1.5 - peg.drop], [reach, 0], [-2, 0]])
+  }
+  hook_a = extrude(hook_side, hook_w, both: true)
+  hook_b = repeat(hook_a, count: 2, by: [2 * hook_x, 0, 0])
+  sketch slim_plan on xz {
+    one = polygon([[1.2 - hook_w / 2, -peg.drop], [hook_w / 2 - 1.2, -peg.drop], [hook_w / 2, 1.2 - peg.drop], [hook_w / 2, top - 1.2], [hook_w / 2 - 1.2, top], [1.2 - hook_w / 2, top], [-hook_w / 2, top - 1.2], [-hook_w / 2, 1.2 - peg.drop]])
+    both_hooks = repeat(one, at: [[-hook_x, 0], [hook_x, 0]])
+  }
+  slim = cut(slim_plan, outside: true)
+
+  // 前のパネルへ下から差し込む、ありつぎの板
+  sketch slide_plan on xy(top) { slide = polygon([[-36.4, 0], [-38, -4], [38, -4], [36.4, 0]]) }
+  slide = extrude(slide_plan, 62, down: true)
+
+  // 抜け止めのばね。ボードに掛けている間は後ろへ逃げられない
+  sketch slit_plan on xz {
+    slits = rect(1, 25, center: [-7.5, top - 50.5]) + rect(1, 25, center: [7.5, top - 50.5])
+  }
+  slits = cut(slit_plan)
+  sketch thin_plan on xz(5) { thin = rect(14.2, 25, center: [0, top - 50.5]) }
+  thin = cut(thin_plan, depth: 2.8)
+  sketch bump_plan on yz { bump = polygon([[-1.5, top - 57], [-5.1, top - 57], [-5.1, top - 56.2], [-1.5, top - 52.6]]) }
+  bump = extrude(bump_plan, 10, both: true)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, -2, top], z: [0, 0, 1], x: [1, 0, 0])
+}

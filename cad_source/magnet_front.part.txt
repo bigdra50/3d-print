@@ -1,0 +1,40 @@
+partdown 2
+part "マグネット化プレート 前" {
+  use peg = part("peg_hook.part")
+  material "PLA"
+  color "#f4f1de"
+  made by print(walls: 4, infill: 30)
+
+  // rough: 13 x 2 mm の磁石を想定。買った磁石を測って合わせる
+  param magnet_d: length = 13 in 6..15 "磁石の直径"
+  param magnet_t: length = 2 in 1..4 "磁石の厚さ"
+  let top = peg.top
+  let skin = 0.8
+  let pocket = magnet_t + 0.3
+  let front = 4.2 + pocket + skin
+
+  sketch panel_plan on xz(0.3) { panel = rect(88, 66, center: [0, top + 3 - 33], corner: 5) }
+  panel = extrude(panel_plan, front - 0.3)
+  bed_edge = chamfer(edges(panel.front), 0.6)
+
+  // 背板が下から入る、ありつぎの溝。上は行き止まり
+  sketch groove_plan on xy(top + 0.2) { groove = polygon([[-36.77, 0.2], [-38.33, -4.2], [38.33, -4.2], [36.77, 0.2]]) }
+  groove = cut(groove_plan, depth: 80)
+
+  // 磁石は後ろから入れる。前は0.8 mmの皮でふさがる
+  sketch pocket_plan on xz(4.2 + pocket) { pockets = repeat(circle(d: magnet_d + 0.4), at: grid(center: [0, top - 24], count: [4, 2], step: [18.5, 22])) }
+  pockets = cut(pocket_plan, depth: pocket + 1)
+  // 背板の爪が入るくぼみ
+  sketch catch_plan on xz(5.4) { catch_hole = rect(11, 3.2, center: [0, top - 55.7]) }
+  catch_hole = cut(catch_plan, depth: 2)
+
+  // 前の下の飾り
+  sketch chevron_plan on panel.front {
+    chevron = stroke([[-5, 2.5], [0, -2.5], [5, 2.5]], width: 1.8)
+    chevrons = repeat(chevron, at: row(from: [-28, top - 53], to: [28, top - 53], count: 5))
+  }
+  chevrons = cut(chevron_plan, depth: 0.6)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(panel.front, at: [0, 0])
+}

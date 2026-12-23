@@ -1,0 +1,50 @@
+partdown 2
+part "スイカ ふたの皮" {
+  use cup = part("melon_cup.part")
+  use lid = part("melon_lid.part")
+  material "PLA"
+  color "#3f9b4b"
+  made by print(walls: 3, infill: 15)
+  or made by print(process: "SLS"), material "PA12"
+
+  let r = cup.ball
+  let ri = r - cup.skin
+  let rise = lid.rise
+  let c = lid.c
+  let low = rise - cup.skin
+  sketch skin_plan on xz {
+    half = path([ri, 0], line([r, 0]), arc([c + sqrt((r - c) * (r - c) - rise * rise), rise], center: [c, 0], way: ccw), line([0, rise]), line([0, low]), line([c + sqrt((ri - c) * (ri - c) - low * low), low]), arc([ri, 0], center: [c, 0], way: cw))
+  }
+  skin = revolve(skin_plan, axis: y)
+
+  // のぞき窓。赤い筒の端はこの皮の裏に隠れる
+  let window = formula(grow, is: offset(round((circle(r: 65) - circle(r: 14)) & polygon([[0, 0], [120 * cos(224 deg), 120 * sin(224 deg)], [140 * cos(252 deg), 140 * sin(252 deg)], [120 * cos(280 deg), 120 * sin(280 deg)]]), 4), grow))
+  sketch window_plan on xy(rise) { opening = window(0) }
+  window_hole = cut(window_plan, depth: 4)
+
+  // 胴とそろうしま模様。肩を越えて、平らな所のしまへ続く
+  let up = formula(y, is: y * (rise + 2) / 42)
+  sketch stripe_plan on place(origin: [90, 0, 0], z: [1, 0, 0], x: [0, 1, 0]) {
+    stripe = polygon([[-2.5, 3], [2.5, 3], [9, up(9)], [6.5, up(16)], [10, up(24)], [6, up(32)], [5, up(42)], [-5, up(42)], [-9.5, up(33)], [-7, up(25)], [-10.5, up(16)], [-8, up(8)]])
+  }
+  stripe = cut(stripe_plan, depth: 20)
+  more_stripes = spin(stripe, count: 10, about: z)
+
+  // 平らな所のしま。窓の両わきは短くし、窓の上は空ける
+  sketch top_plan on xy(rise) {
+    ray = polygon([[21, 0], [33, 3.4], [40, 2.4], [50, 5], [58, 3.8], [76, 5], [76, -5], [60, -4.6], [53, -3.2], [44, -4.8], [35, -2.4]])
+    rays = turn(spin(ray, count: 7, step: 36 deg), 324 deg)
+    short = polygon([[50, 0], [60, 3], [76, 5], [76, -5], [60, -3]])
+    pair = turn(short, 216 deg) + turn(short, 288 deg)
+    all = rays + pair
+  }
+  top_stripes = cut(top_plan, depth: cup.skin)
+
+  sketch key_plan on xy(low) { keys = turn(spin(circle(d: 8, center: [40, 0]), count: 3, step: 72 deg), 18 deg) }
+  keys = extrude(key_plan, 1.4, down: true)
+  sketch pin_plan on xy(rise) { pin = rect(8.5, 8.5) }
+  pin_hole = cut(pin_plan, depth: 4)
+
+  frame here = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, rise], z: [0, 0, 1], x: [1, 0, 0])
+}

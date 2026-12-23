@@ -1,0 +1,74 @@
+partdown 2
+part "積みかさね引き出し 枠" {
+  material "PLA"
+  color "#1f9d94"
+  // why: 引き出しを入れたまま、奥を下にして立てて刷る。下向きの面はどれも45度以内にする
+  made by print(walls: 3, infill: 15, in_place: true, supports: false)
+  or made by print(process: "SLS", in_place: true), material "PA12"
+
+  param depth: length = 60 in 50..120 "奥行き"
+  param gap: length = 0.35 in 0.25..0.5 "引き出しのすき間"
+  // 部屋の中心と幅の半分。step は抜け止めの段
+  let mid_x = 1.1
+  let bay = 28.5
+  let step = 1.2
+  let low = 4.6
+  let high = 33.6
+  let back = depth - 30
+  // 引き出せる長さと、カチッと止まる山の位置
+  let travel = depth - 20
+  let click_y = back - 5
+  let click = 0.45
+
+  sketch face_plan on xz(30) { outline = rect(64, 36, center: [0, 18], corner: 3) }
+  block = extrude(face_plan, depth, down: true)
+  frame_bevel = chamfer(edges(block.front, block.sides), 0.8)
+
+  // 引き出しが通る空間。両端は45度でせまくなり、引き出しが前にも奥にも抜けない
+  sketch bay_plan on xy(high) {
+    half_bay = polygon([[mid_x - 1, -31], [mid_x + bay - step, -31], [mid_x + bay - step, -29], [mid_x + bay, -29 + step], [mid_x + bay, back - 0.6 - step], [mid_x + bay - step, back - 0.6], [mid_x + bay - step, back - 0.4], [mid_x + bay - step + 0.4, back], [mid_x + bay - step + 0.4, back + 1], [mid_x - 1, back + 1]])
+    lane = half_bay + mirror(half_bay, across: y, at: mid_x)
+  }
+  bay_cut = cut(bay_plan, depth: high - low)
+  // 台に着く面の、上下のふち。1層目の広がりでくっつかないようにする
+  sketch flare_plan on yz {
+    flare = polygon([[back - 0.4, low], [back + 0.1, low - 0.5], [back + 0.1, high + 0.5], [back - 0.4, high]])
+  }
+  flare = cut(flare_plan, depth: 2 * (bay - step), both: true)
+
+  // 上と右のあり形レール。手前4 mmは残して正面をすっきり見せる
+  sketch rails_plan on xz(-back) {
+    top_rail = polygon([[-5, 35.5], [5, 35.5], [5, 36], [7, 38], [-7, 38], [-5, 36]])
+    side_rail = polygon([[31.5, 13], [32, 13], [34, 11], [34, 25], [32, 23], [31.5, 23]])
+  }
+  rails = extrude(rails_plan, depth - 4)
+  // レールの先と溝の行き止まりは45度。支えなしで刷れて、はめやすい
+  sketch top_end_plan on yz { bevel = polygon([[-25.8, 36.02], [-23.8, 38.02], [-23.8, 39], [-27, 39], [-27, 36.02]]) }
+  top_end = cut(top_end_plan, depth: 16, both: true)
+  sketch side_end_plan on xy(26) { bevel = polygon([[32.02, -25.8], [34.02, -23.8], [35, -23.8], [35, -27], [32.02, -27]]) }
+  side_end = cut(side_end_plan, depth: 16)
+
+  // 下と左の受け溝
+  sketch slots_plan on xz(26.2) {
+    under = polygon([[-5.3, -1], [5.3, -1], [5.3, 0], [7.4, 2.2], [-7.4, 2.2], [-5.3, 0]])
+    side = polygon([[-33, 12.7], [-32, 12.7], [-29.8, 10.6], [-29.8, 25.4], [-32, 23.3], [-33, 23.3]])
+  }
+  rail_slots = cut(slots_plan, depth: depth - 3.8)
+  sketch under_end_plan on yz { wedge = polygon([[-26.2, 0], [-24, 2.2], [-24, 2.6], [-26.7, 2.6], [-26.7, 0]]) }
+  under_end = extrude(under_end_plan, 14.9, both: true)
+  sketch side_stop_plan on xy(10.5) { wedge = polygon([[-32, -26.2], [-29.8, -24], [-29.4, -24], [-29.4, -26.7], [-32, -26.7]]) }
+  side_stop = extrude(side_stop_plan, 15)
+
+  // 閉じた位置と開いた位置で止まるくぼみ
+  let dent = formula(y, is: polygon([[mid_x + bay - 0.6, y - 1.7 - click], [mid_x + bay, y - 1.1 - click], [mid_x + bay + click + 0.35, y - 0.75], [mid_x + bay + click + 0.35, y + 0.75], [mid_x + bay, y + 1.1 + click], [mid_x + bay - 0.6, y + 1.7 + click]]))
+  sketch clicks_plan on xy(low + gap + 19) {
+    pair = dent(click_y) + dent(click_y - travel)
+    all = pair + mirror(pair, across: y, at: mid_x)
+  }
+  clicks = cut(clicks_plan, depth: 10)
+
+  frame rail = place(origin: [mid_x, 0, low + gap], z: [0, -1, 0], x: [1, 0, 0])
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame head = place(origin: [0, 0, 36], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, back, 18], z: [0, 1, 0], x: [1, 0, 0])
+}

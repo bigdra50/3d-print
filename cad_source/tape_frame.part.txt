@@ -1,0 +1,68 @@
+partdown 2
+part "マステの回転バー 枠" {
+  use peg = part("peg_hook.part")
+  material "PLA"
+  color "#457b9d"
+  made by print(walls: 3, infill: 20)
+
+  // 幅は掛ける本数で決まる。8本でもA1 miniのベッド(180 mm)に載る
+  param rolls: count = 6 in 3..8 "掛けるテープの本数"
+  param tape_w: length = 15 in 12..16 "テープの幅"
+  let inner = rolls * (tape_w + 3) + 4
+  // why: 腕が5 mmないと、端のテープを切る力とカッターを止める力が足りない
+  let arm = 5
+  let outer = inner + 2 * arm
+
+  // 共通フック。寸法は試し刷りのフックと同じ
+  let top = peg.top
+  let reach = peg.board_t + 0.4
+  // why: ボードの穴に合わせるので、フックの間は必ず「フックの間隔」の整数倍にする
+  let spans = floor((outer - peg.hook_w - 2) / peg.pitch)
+  let hook_x = spans * peg.pitch / 2
+  let hook_w = peg.hook_w
+  sketch hook_side on yz(-hook_x) {
+    hook = polygon([[-2, top], [0, top], [reach + 3, top - reach - 3], [reach + 3, -peg.drop], [reach + 1, -peg.drop], [reach, 1.5 - peg.drop], [reach, 0], [-2, 0]])
+  }
+  hook_a = extrude(hook_side, hook_w, both: true)
+  hook_b = repeat(hook_a, count: 2, by: [2 * hook_x, 0, 0])
+  sketch slim_plan on xz {
+    one = polygon([[1.2 - hook_w / 2, -peg.drop], [hook_w / 2 - 1.2, -peg.drop], [hook_w / 2, 1.2 - peg.drop], [hook_w / 2, top - 1.2], [hook_w / 2 - 1.2, top], [1.2 - hook_w / 2, top], [-hook_w / 2, top - 1.2], [-hook_w / 2, 1.2 - peg.drop]])
+    both_hooks = repeat(one, at: [[-hook_x, 0], [hook_x, 0]])
+  }
+  slim = cut(slim_plan, outside: true)
+
+  // 背板。矢羽根の抜きは幅に合わせて増える
+  let vees = floor((inner - 6) / 30)
+  sketch back_plan on xz {
+    chevron = stroke([[-11, 11], [0, 0], [11, 11]], width: 5)
+    plate = rect(outer, top + 34, center: [0, (top - 34) / 2])
+    outline = plate - repeat(chevron, at: row(from: [-(vees - 1) * 15, -24], to: [(vees - 1) * 15, -24], count: max(2, vees)))
+  }
+  back = extrude(back_plan, 4)
+
+  // 両わきの腕。天面を下にして刷るので、上の辺をまっすぐにそろえる
+  sketch arm_plan on yz(inner / 2) {
+    outline = polygon([[0, top], [-73, top], [-77, top - 4], [-77, -13], [-73, -17], [-58, -17], [-32, -34], [0, -34]], corner: [0, 0, 1, 1, 2, 10, 10, 0])
+  }
+  arm_right = extrude(arm_plan, arm)
+  arm_left = mirror(arm_right, across: yz)
+
+  // バーを上から落とす溝。底は八角形の下半分
+  sketch cradle_plan on yz { cradle = polygon([[-40.7, top + 1], [-31.3, top + 1], [-31.3, -8.05], [-34.05, -10.8], [-37.95, -10.8], [-40.7, -8.05]]) }
+  cradle = cut(cradle_plan)
+  // カッターの足を上から差す、内側だけの溝。底が切る力を受ける
+  sketch groove_plan on xy(top + 1) { groove = rect(inner + 3.3, 4.6, center: [0, -69]) }
+  groove = cut(groove_plan, depth: top + 11)
+  // カッターの山がはまるくぼみ。腕がわずかに開いて、はまると抜けにくくなる
+  sketch click_plan on xz(71.3) {
+    right_dent = polygon([[inner / 2 + 1, -5.5], [inner / 2 + 1.6, -5.5], [inner / 2 + 2.6, -4.5], [inner / 2 + 2.6, -3.5], [inner / 2 + 1.6, -2.5], [inner / 2 + 1, -2.5]])
+    dents = right_dent + mirror(right_dent, across: y)
+  }
+  click = cut(click_plan, depth: 4.6)
+
+  frame bar_seat = place(origin: [0, -36, -6.1], z: [0, 0, 1], x: [1, 0, 0])
+  frame cutter_seat = place(origin: [0, -69, 10], z: [0, 0, 1], x: [1, 0, 0])
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, -2, top], z: [0, 0, 1], x: [1, 0, 0])
+}

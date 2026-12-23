@@ -1,0 +1,66 @@
+partdown 2
+part "はめたまま刷るケース 本体" {
+  material "PLA"
+  color "#3d7ea6"
+  // why: ふたをはめたまま、閉じた端を下にして立てて刷る。下向きの面はどれも45度以内にする
+  made by print(walls: 3, infill: 15, in_place: true, supports: false)
+
+  // 176 は A1 mini の台と高さに、端の余裕を残して入る上限
+  param length: length = 176 in 88..176 "長さ（刷るときの高さ）"
+  param width: length = 98 in 56..176 "幅"
+  param height: length = 36 in 28..120 "厚み"
+  param gap: length = 0.35 in 0.25..0.5 "ふたのすき間"
+  param bump: length = 0.75 in 0.6..1 "カチッと鳴る山の高さ"
+  let half = length / 2
+  let side = width / 2
+  let wall = 2.4
+  let tongue = 2.6
+  let plate = 5
+  let deck = height - plate - gap
+  let edge = side - 2 - gap - bump
+  let neck = edge - 4.6
+  let click_x = 40 - half
+  let travel = length - 52
+  let slope = deck - 1.7
+
+  // 長い角だけを丸めた箱
+  sketch section on yz(-half) { outline = rect(width, height, center: [0, height / 2], corner: [7, 7, 3, 3]) }
+  box = extrude(section, length)
+
+  // 中の部屋
+  sketch room_plan on yz(half + 1) { room = rect(width - 2 * wall, deck + 1 - wall, center: [0, (deck + 1 + wall) / 2], corner: [4.6, 4.6, 0, 0]) }
+  room = cut(room_plan, depth: length + 1 - wall)
+
+  // 開く側の端は45度の斜面。立てて刷るときに支えがいらず、中身もすくい出しやすい
+  sketch ramp_plan on xz { ramp = polygon([[half - slope - 1.09, 2.3], [half - slope + 2.3, 2.3], [half, slope], [half, slope + 3.39]]) }
+  ramp = extrude(ramp_plan, width - 2 * wall + 0.1, both: true)
+
+  // ふたの両端を下から支える棚
+  sketch ledge_plan on yz(-half) {
+    ledge = polygon([[side - wall + 0.4, deck], [neck, deck], [neck, deck - 1.6], [side - wall + 0.4, deck - 1.6 - (side - wall + 0.4 - neck)]])
+    both_ledges = ledge + mirror(ledge, across: y)
+  }
+  ledges = extrude(ledge_plan, length)
+
+  // ふたの舌が走る溝。閉じた端は45度でせまくなり、ふたが抜けない止まりになる
+  sketch track_plan on xy(deck + tongue + 2 * gap) {
+    lane = polygon([[-half - 1, -edge + 1.6 - gap], [4.7 - half, -edge + 1.6 - gap], [6.3 - half, -edge - gap], [half - 1.2, -edge - gap], [half + 0.4, -edge - gap - 1.2], [half + 0.4, edge + gap + 1.2], [half - 1.2, edge + gap], [6.3 - half, edge + gap], [4.7 - half, edge - 1.6 + gap], [-half - 1, edge - 1.6 + gap]])
+    pocket = polygon([[click_x - 2.6 - 1.8 * bump, edge + gap - 0.5], [click_x - 1.2 - 1.8 * bump, edge + gap], [click_x - 1.2, edge + gap + bump], [click_x + 1.2, edge + gap + bump], [click_x + 1.2 + 1.8 * bump, edge + gap], [click_x + 2.6 + 1.8 * bump, edge + gap - 0.5]])
+    pockets = pocket + move(pocket, by: [travel, 0])
+    all = lane + pockets + mirror(pockets, across: x)
+  }
+  track = cut(track_plan, depth: tongue + 2 * gap)
+  sketch mouth_plan on xy(height) { mouth = rect(length + 2, 2 * (neck + gap)) }
+  mouth = cut(mouth_plan, depth: plate + gap)
+
+  // why: 床の両わきは端まで残す。ふたを全部開けても、空のケースが前へ倒れないため
+  sketch gap_plan on xy(wall) { opening = rect(slope, width - 24, center: [half - slope / 2 + 4, 0]) }
+  floor_gap = cut(gap_plan, depth: wall + 1)
+
+  // 台に着く面のふち
+  foot_rim = chamfer(edges(box.start, box.sides), 0.6)
+
+  frame rail = place(origin: [0, 0, deck + gap], z: [1, 0, 0], x: [0, 1, 0])
+  frame here = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [-half, 0, 0], z: [-1, 0, 0], x: [0, 1, 0])
+}

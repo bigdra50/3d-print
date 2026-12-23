@@ -1,0 +1,42 @@
+partdown 2
+part "連結六角トレイ" {
+  material "PLA"
+  color "#7d9d3c"
+  made by print(walls: 2, infill: 15)
+  or made by print(process: "SLS"), material "PA12"
+
+  param across: length = 60 in 50..80 "向かい合う辺の間隔"
+  param height: length = 24 in 14..50 "高さ"
+  param joint_gap: length = 0.2 in 0.1..0.35 "つなぎ目のすき間"
+  let wall = 1.6
+  let side = across / 2
+  let hexagon = formula(r, is: polygon([[r, r * tan(30 deg)], [0, r / cos(30 deg)], [-r, r * tan(30 deg)], [-r, -r * tan(30 deg)], [0, -r / cos(30 deg)], [r, -r * tan(30 deg)]], corner: 4))
+  // 先が広いありつぎ。3辺が凸、向かいの3辺が凹
+  let key = formula(g, is: polygon([[side - 1, 3 + 1.15 * g], [side, 3 + 1.15 * g], [side + 2.6 + g, 4.4 + 1.69 * g], [side + 2.6 + g, -4.4 - 1.69 * g], [side, -3 - 1.15 * g], [side - 1, -3 - 1.15 * g]]))
+  let slot_cut = formula(is: move(key(joint_gap), by: [-across - 0.3, 0]))
+
+  sketch plan on xy {
+    outline = hexagon(side) + key(0) + turn(key(0), 60 deg) + turn(key(0), 120 deg) - slot_cut() - turn(slot_cut(), 60 deg) - turn(slot_cut(), 120 deg)
+  }
+  body = extrude(plan, height)
+
+  // 中のくぼみ。凹のある辺だけ壁を厚く残す
+  sketch room_plan on body.top {
+    pad = rect(6.4, 14, center: [-side + 3.2, 0], corner: 1.5)
+    outline = hexagon(side - wall) - pad - turn(pad, 60 deg) - turn(pad, 120 deg)
+  }
+  room = cut(room_plan, depth: height - 2.2)
+
+  // 底の矢羽根
+  sketch chevron_plan on room.floor {
+    chevron = stroke([[-10, -5], [0, 1], [10, -5]], width: 2)
+    chevrons = repeat(chevron, at: row(from: [0, -6], to: [0, 10], count: 3))
+  }
+  chevrons = cut(chevron_plan, depth: 0.8)
+  bed_edge = chamfer(edges(body.bottom), 0.4)
+
+  frame here = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame next_right = place(origin: [across + 0.3, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame next_up = place(origin: [(across + 0.3) / 2, (across + 0.3) * cos(30 deg), 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(body.bottom, at: [0, 0])
+}

@@ -1,0 +1,8 @@
+partdown 2
+assembly "組んだまま刷る引き出し" {
+  param depth: length = 60 in 50..120 "奥行き"
+  use shell = part("drawer_shell.part", depth: depth)
+  use tray = part("drawer_tray.part", depth: depth)
+  // why: 組んだまま刷るので、閉じた位置 0 のままにする。0 以外だと印刷ファイルが開いた形になる
+  joint slide = prismatic(shell.rail, tray.runner, same_way: true, limit: 0..shell.travel, at: 0)
+}

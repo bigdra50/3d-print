@@ -1,0 +1,54 @@
+partdown 2
+part "回転ポット 本体" {
+  material "PLA"
+  color "#f2b632"
+  made by print(walls: 3, infill: 15)
+  or made by print(process: "SLS"), material "PA12"
+
+  param height: length = 40 in 30..90 "ねじれた胴の高さ"
+  let ngon15 = formula(r, is: polygon(plot(i, from: 0, to: 14, count: 15, at: [r * cos(i * 24 deg), r * sin(i * 24 deg)])))
+
+  // 15角形をねじった胴
+  sketch foot on xy { outline = ngon15(33) }
+  sketch waist on xy(height / 2) { outline = turn(ngon15(36), 12 deg) }
+  sketch shoulder on xy(height) { outline = turn(ngon15(36), 24 deg) }
+  body = loft([foot, waist, shoulder])
+
+  // ふたがかぶさる首
+  sketch neck_plan on xy(height) { disc = circle(r: 31.8) }
+  neck = extrude(neck_plan, 14)
+  neck_bevel = chamfer(edges(neck.end, neck.sides), 0.8)
+
+  // 4つの部屋。手前の1区画は埋めてあり、閉じる位置になる
+  sketch rooms_plan on neck.end {
+    ring_area = circle(r: 29) - circle(r: 5)
+    walls = spin(rect(32, 1.8, center: [16, 0]), count: 5)
+    closed = polygon([[0, 0], [60 * cos(216 deg), 60 * sin(216 deg)], [60 * cos(252 deg), 60 * sin(252 deg)], [60 * cos(288 deg), 60 * sin(288 deg)]])
+    rooms = round(ring_area - walls - closed, 2)
+  }
+  rooms = cut(rooms_plan, depth: height + 12)
+
+  // ふたの爪が走る溝と、カチッと止まる5つのくぼみ
+  sketch groove_plan on xz { groove = rect(3, 4.6, center: [32.9, height + 2.3]) }
+  groove = cut(groove_plan, axis: y)
+  sketch clicks_plan on xy(height + 4.6) {
+    dent = polygon([[31, -2.1], [32.6, -4.9], [32.6, 4.9], [31, 2.1]])
+    dents = spin(turn(dent, 12 deg), count: 5)
+  }
+  clicks = cut(clicks_plan, depth: 3.9)
+
+  // ふたの耳が通る3本の縦溝と、耳が回る溝。間隔をそろえず、1か所でだけ外せる
+  sketch track_plan on xz { track = polygon([[30.5, height + 7.6], [33, height + 7.6], [33, height + 11.7], [30.5, height + 9.2]]) }
+  lug_track = cut(track_plan, axis: y)
+  let gate = formula(is: polygon([[30.5 * cos(8 deg), -30.5 * sin(8 deg)], [36 * cos(8 deg), -36 * sin(8 deg)], [36 * cos(8 deg), 36 * sin(8 deg)], [30.5 * cos(8 deg), 30.5 * sin(8 deg)]]))
+  sketch gates_plan on neck.end { gates = turn(gate(), 12 deg) + turn(gate(), 142 deg) + turn(gate(), 246 deg) }
+  gates = cut(gates_plan, depth: 6.4)
+
+  // 外せる向きでだけ、クリックの爪がするりと通る浅い溝
+  let claw_gate = formula(is: polygon([[31 * cos(8.4 deg), -31 * sin(8.4 deg)], [36 * cos(8.4 deg), -36 * sin(8.4 deg)], [36 * cos(8.4 deg), 36 * sin(8.4 deg)], [31 * cos(8.4 deg), 31 * sin(8.4 deg)]]))
+  sketch claw_gates_plan on neck.end { claw_gates = spin(turn(claw_gate(), 48 deg), count: 5) }
+  claw_gates = cut(claw_gates_plan, depth: 9.8)
+
+  frame axle = place(origin: [0, 0, height + 0.3], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(body.bottom, at: [0, 0])
+}

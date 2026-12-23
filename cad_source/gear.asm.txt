@@ -1,0 +1,10 @@
+partdown 2
+assembly "組んだまま刷る歯車キーホルダー" {
+  use base = part("gear_base.part")
+  use big = part("gear_big.part")
+  use right = part("gear_small.part", phase: 305)
+  use left = part("gear_small.part", phase: 487)
+  joint turn = revolute(base.pins_at, big.bore, same_way: true, limit: 0..360 deg, at: 0 deg)
+  joint right_turn = revolute(base.pin_right, right.bore, same_way: true, follows: turn, ratio: -1.6)
+  joint left_turn = revolute(base.pin_left, left.bore, same_way: true, follows: turn, ratio: -1.6)
+}

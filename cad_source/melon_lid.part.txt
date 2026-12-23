@@ -1,0 +1,76 @@
+partdown 2
+part "スイカ ふたの黒い芯" {
+  use cup = part("melon_cup.part")
+  material "PLA"
+  color "#46484b"
+  made by print(walls: 3, infill: 15)
+  or made by print(process: "SLS"), material "PA12"
+
+  param rise: length = 40 in 38..46 "ふたの高さ"
+  param spring: length = 1.3 in 1..1.8 "カチッと鳴る爪の厚さ"
+  let n = cup.neck
+  let bore = n + 0.5
+  let outer = cup.outer
+  let inner = cup.inner
+  let top = rise - cup.skin
+  let q = bore - 13.8
+  // 肩の丸み。45度より寝かせず、サポートなしで刷る
+  let bend = rise * 1.4
+  let c = cup.ball - bend
+  let ro = outer - c
+  let ri = inner - c
+  let zq = (sqrt(2 * ri * ri - (q - c) * (q - c)) - (q - c)) / 2
+  let latch_z = rise - 13
+
+  // 丸い天井と、首にかぶさる輪
+  sketch dome_plan on xz {
+    half = path([bore, 0], line([outer, 0]), arc([c + sqrt(ro * ro - top * top), top], center: [c, 0], way: ccw), line([0, top]), line([0, top - cup.skin]), line([c + sqrt(ri * ri - (top - cup.skin) * (top - cup.skin)), top - cup.skin]), arc([q + zq, zq], center: [c, 0], way: cw), line([bore, 13.8]))
+  }
+  dome = revolve(dome_plan, axis: y)
+
+  // のぞき窓。赤い筒がはまる
+  let window = formula(grow, is: offset(round((circle(r: 65) - circle(r: 14)) & polygon([[0, 0], [120 * cos(224 deg), 120 * sin(224 deg)], [140 * cos(252 deg), 140 * sin(252 deg)], [120 * cos(280 deg), 120 * sin(280 deg)]]), 4), grow))
+  sketch sleeve_plan on xy(16.6) { sleeve = window(cup.skin + cup.play + 1.2) - window(cup.skin + cup.play) }
+  sleeve = extrude(sleeve_plan, top - 16.6)
+  sketch window_plan on xy(top) { opening = window(cup.skin + cup.play) }
+  window_hole = cut(window_plan, depth: 4)
+
+  // 赤い筒の小さな山がはまる穴
+  sketch latch_a_plan on place(origin: [0, 0, 0], z: [sin(224 deg), -cos(224 deg), 0], x: [cos(224 deg), sin(224 deg), 0]) { latch = circle(d: 5.4, center: [46, latch_z]) }
+  latch_a = cut(latch_a_plan, depth: 8, both: true)
+  sketch latch_b_plan on place(origin: [0, 0, 0], z: [sin(280 deg), -cos(280 deg), 0], x: [cos(280 deg), sin(280 deg), 0]) { latch = circle(d: 5.4, center: [46, latch_z]) }
+  latch_b = cut(latch_b_plan, depth: 8, both: true)
+
+  // 5本のばね爪。皮の裏に、外へしなる余地を残す
+  sketch relief_plan on xy(13) {
+    pad = rect(8, 11.2, center: [bore + spring + 4, 0]) + rect(12, 1.2, center: [bore + 4, 5.6]) + rect(12, 1.2, center: [bore + 4, -5.6])
+    pads = spin(turn(pad, 12 deg), count: 5)
+  }
+  relief = cut(relief_plan, depth: 13.2)
+  sketch claw_plan on place(origin: [0, 0, 0], z: [sin(12 deg), -cos(12 deg), 0], x: [cos(12 deg), sin(12 deg), 0]) {
+    claw = polygon([[n + 1.2, 0], [n + 0.2, 0], [n - 0.8, 1], [n - 0.8, 3.2], [n + 1.2, 5.2]])
+  }
+  claw = extrude(claw_plan, 5, both: true)
+  claws = spin(claw, count: 5, about: z)
+
+  // 抜け止めの3つの耳
+  let ear = formula(is: polygon([[n + 2.6, 7.6], [n - 1.2, 7.6], [n - 1.2, 8.5], [n + 2.6, 12.3]]))
+  sketch lug_a_plan on place(origin: [0, 0, 0], z: [sin(48 deg), -cos(48 deg), 0], x: [cos(48 deg), sin(48 deg), 0]) { shape = ear() }
+  lug_a = extrude(lug_a_plan, 12, both: true)
+  sketch lug_b_plan on place(origin: [0, 0, 0], z: [sin(178 deg), -cos(178 deg), 0], x: [cos(178 deg), sin(178 deg), 0]) { shape = ear() }
+  lug_b = extrude(lug_b_plan, 12, both: true)
+  sketch lug_c_plan on place(origin: [0, 0, 0], z: [sin(282 deg), -cos(282 deg), 0], x: [cos(282 deg), sin(282 deg), 0]) { shape = ear() }
+  lug_c = extrude(lug_c_plan, 12, both: true)
+
+  // へたの足が通る四角い筒と、皮と一緒に回る穴
+  sketch socket_plan on xy(top) { sleeve = rect(11, 11, corner: 1) }
+  socket = extrude(socket_plan, 11.6, down: true)
+  sketch socket_hole_plan on xy(top) { hole = rect(8.5, 8.5) }
+  socket_hole = cut(socket_hole_plan, depth: 14)
+  sketch key_plan on xy(top) { keys = turn(spin(circle(d: 8.5, center: [40, 0]), count: 3, step: 72 deg), 18 deg) }
+  keys = cut(key_plan, depth: 4)
+
+  frame crown = place(origin: [0, 0, rise], z: [0, 0, 1], x: [1, 0, 0])
+  frame bore_at = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, top], z: [0, 0, 1], x: [1, 0, 0])
+}

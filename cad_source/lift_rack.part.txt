@@ -1,0 +1,55 @@
+partdown 2
+part "せり上がる段" {
+  use body = part("lift_body.part")
+  material "PLA"
+  color "#e8743b"
+  made by print(walls: 2, infill: 15)
+  or made by print(process: "SLS"), material "PA12"
+
+  param rear_h: length = 50 in 40..60 "奥の列の高さ"
+  param front_h: length = 38 in 25..50 "手前の列の高さ"
+  param rear_cells: count = 5 in 2..8 "奥の列のマスの数"
+  param front_cells: count = 3 in 1..6 "手前の列のマスの数"
+
+  let t = 1.6
+  let half = body.inner - body.play
+  let y0 = body.bay_front + body.play
+  let y1 = y0 + body.rack_deep
+  let ym = (y0 + y1) / 2
+  let cell_y = (body.rack_deep - 3 * t) / 2
+  let rear_w = (2 * half - t) / rear_cells
+  let front_w = (2 * half - t) / front_cells
+  // 軸の下を少し平らにして、サポートなしで刷る。斜面には丸い所だけが当たる
+  let axle_z = body.pin_d / 2 * cos(35 deg)
+
+  sketch block_plan on xy { outline = rect(2 * half, body.rack_deep, center: [0, ym], corner: 0.8) }
+  block = extrude(block_plan, rear_h)
+
+  // 手前の列を低くして、階段にする
+  sketch step_plan on yz { step = rect(ym - t / 2 - y0 + 5, 60, center: [(ym - t / 2 + y0 - 5) / 2, front_h + 30]) }
+  step = cut(step_plan)
+
+  // ペンや工具のマス
+  sketch cell_plan on xy(rear_h) {
+    rear = repeat(rect(rear_w - t, cell_y, corner: 3), at: row(from: [-(rear_cells - 1) * rear_w / 2, y1 - t - cell_y / 2], to: [(rear_cells - 1) * rear_w / 2, y1 - t - cell_y / 2], count: rear_cells))
+    front = repeat(rect(front_w - t, cell_y, corner: 3), at: row(from: [-(front_cells - 1) * front_w / 2, y0 + t + cell_y / 2], to: [(front_cells - 1) * front_w / 2, y0 + t + cell_y / 2], count: front_cells))
+  }
+  cells = cut(cell_plan, depth: rear_h - t)
+
+  // 本体の溝に沿って、傾かずに上下させる突条
+  sketch key_plan on xy { key = rect(3.4, body.pin_d + 0.1, center: [half + 1.3, body.pin_y]) }
+  key = extrude(key_plan, front_h)
+
+  // ころを通す軸
+  sketch pin_plan on yz(half - 0.4) {
+    round_pin = circle(d: body.pin_d, center: [body.pin_y, axle_z])
+    above = rect(20, 20, center: [body.pin_y, 10])
+    pin = round_pin & above
+  }
+  pin = extrude(pin_plan, body.wide / 2 - body.skin - 0.4 - half + 0.4)
+  left_side = mirror(key + pin, across: yz)
+
+  frame seat = place(origin: [0, 0, axle_z - body.pin_z], z: [0, 0, 1], x: [1, 0, 0])
+  frame axles = place(origin: [0, body.pin_y, axle_z], z: [1, 0, 0], x: [0, 1, 0])
+  frame print_bed = place(origin: [0, ym, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

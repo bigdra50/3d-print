@@ -1,0 +1,18 @@
+partdown 2
+part "試し刷り 縦の溝" {
+  use body = part("lift_body.part")
+  material "PLA"
+  color "#64788a"
+  made by print(walls: 3, infill: 15)
+  or made by print(process: "SLS"), material "PA12"
+
+  // 本体の右の壁だけを切り出す
+  whole = import(body)
+  sketch keep_plan on xy { keep = rect(24, body.pin_y + 22, center: [body.half, (body.pin_y + 22) / 2 - 1]) }
+  piece = cut(keep_plan, outside: true)
+
+  frame foot = place(origin: [body.half, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame pull = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame rise = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [body.half - 4, 20, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

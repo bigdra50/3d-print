@@ -1,0 +1,28 @@
+partdown 2
+part "歯車キーホルダー 小歯車" {
+  use base = part("gear_base.part")
+  material "PLA"
+  color "#4056a1"
+  made by print(walls: 4, infill: 40, in_place: true, supports: false)
+  or made by print(process: "SLS", in_place: true), material "PA12"
+  param phase: angle = 305 in 0..720 "歯の向き"
+  param slack: length = 0.25 in 0.2..0.3 "歯の細り"
+  let t = base.gear_t
+  let g = base.gap
+  let hour = base.hour
+    // とがった歯先を少し落とす
+  sketch plan on xy {
+    teeth = gear(10, module: 1.5, pressure_angle: 27 deg, backlash: slack, turn: phase)
+    outline = teeth & circle(r: 8.75)
+  }
+  wheel = extrude(plan, t)
+  // 1層目の広がりで隣の歯とくっつかないようにする
+  sketch foot_plan on xy(0.4) { around = circle(r: 20) - offset(gear(10, module: 1.5, pressure_angle: 27 deg, backlash: slack, turn: phase), -0.3) }
+  foot_rim = cut(foot_plan, depth: 1)
+  // 軸のくびれにはまる山。すき間は斜面に直角で約0.35 mm
+  sketch bore_plan on xz {
+    bore = polygon([[0, -1], [base.pin_r + g + 1.4, -1], [base.pin_r + g, 0.4], [base.pin_r + g, t / 2 - 0.2 - hour + (0.5 - g)], [base.waist_r + 0.5, t / 2 - 0.2], [base.waist_r + 0.5, t / 2 + 0.2], [base.pin_r + g, t / 2 + 0.2 + hour - (0.5 - g)], [base.pin_r + g, t + 1], [0, t + 1]])
+  }
+  bore_cut = cut(bore_plan, axis: y)
+  frame bore = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

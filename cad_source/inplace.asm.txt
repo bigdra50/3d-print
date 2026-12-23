@@ -1,0 +1,9 @@
+partdown 2
+assembly "はめたまま刷るケース" {
+  param length: length = 176 in 88..176 "長さ（刷るときの高さ）"
+  param width: length = 98 in 56..176 "幅"
+  param height: length = 36 in 28..120 "厚み"
+  use base = part("inplace_body.part", length: length, width: width, height: height)
+  use cover = part("inplace_lid.part", length: length, width: width)
+  joint slide = prismatic(base.rail, cover.runner, same_way: true, limit: 0..base.travel, at: 0)
+}

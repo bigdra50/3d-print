@@ -1,0 +1,18 @@
+partdown 2
+part "スイカ へた" {
+  material "PLA"
+  color "#46484b"
+  made by print(walls: 3, infill: 30)
+  or made by print(process: "SLS"), material "PA12"
+
+  // 寝かせて刷るので、足のしなりが層の向きにそろう
+  sketch side_plan on xz {
+    collar = polygon([[-9, 0], [9, 0], [6, 5], [-6, 5]])
+    stalk = stroke([0, 2], spline([[1, 11], [7, 21], [17, 25], [25, 20], [24, 12], [18, 11]]), width: 6.4)
+    leg = polygon([[-4, 1], [4, 1], [4, -13.4], [4.9, -13.6], [4.9, -14.6], [3, -17.8], [2, -17.8], [2, -0.5], [-2, -0.5], [-2, -17.8], [-3, -17.8], [-4.9, -14.6], [-4.9, -13.6], [-4, -13.4]])
+    all = collar + stalk + leg
+  }
+  stem = extrude(side_plan, 8, both: true)
+  frame here = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(stem.front, at: [0, 0])
+}

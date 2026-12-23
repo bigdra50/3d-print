@@ -1,0 +1,11 @@
+partdown 2
+assembly "溝の試し刷り" {
+  use lift_test_wall = part("lift_test_wall.part")
+  use lift_test_ramp = part("lift_test_ramp.part")
+  use lift_test_key = part("lift_test_key.part")
+  use lift_test_roller = part("lift_roller.part")
+  joint pull_test = prismatic(lift_test_wall.pull, lift_test_ramp.slide, same_way: true, limit: 0..52, at: 52)
+  joint key_rise = prismatic(lift_test_wall.rise, lift_test_key.seat, same_way: true, free: true, at: 30)
+  close test_ride = rides(lift_test_key.axles, lift_test_ramp.cam, radius: 5.2)
+  joint test_roller = fixed(lift_test_key.axles, lift_test_roller.middle, same_way: true, offset_a: place(origin: [0, 0, 71], z: [0, 0, 1], x: [1, 0, 0]))
+}

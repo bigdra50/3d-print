@@ -1,0 +1,56 @@
+partdown 2
+part "スライドケース 本体" {
+  material "PLA"
+  color "#e4572e"
+  made by print(walls: 3, infill: 15)
+  or made by print(process: "SLS"), material "PA12"
+
+  // 176 x 88 は、ふたと並べて A1 mini の台に1枚で載る上限
+  param length: length = 176 in 90..176 "長さ"
+  param width: length = 88 in 50..88 "幅"
+  param height: length = 36 in 16..40 "高さ"
+  param rooms: count = 3 in 1..4 "部屋の数"
+  param travel: length = 118 in 40..120 "開いて止まるまでの長さ"
+  param gap: length = 0.3 in 0.15..0.45 "ふたのすき間"
+  let deck = height - 4
+  let half = length / 2
+  let side = width / 2
+
+  // 手になじむ、左右で丸みの違う外形
+  sketch plan on xy { outline = rect(length, width, corner: [10, 3.5, 3.5, 10]) }
+  body = extrude(plan, height)
+  bottom_bevel = chamfer(edges(body.bottom, body.sides), 1.5)
+  top_bevel = chamfer(edges(body.top, body.sides), 1)
+
+  // ふたが走るあり溝。45度なのでサポートなしで刷れる
+  sketch track_plan on yz(half) {
+    track = polygon([[-side + 4 - gap, deck - 0.2], [side - 4 + gap, deck - 0.2], [side - 4 + gap, deck + 1.3], [side - 8 + gap + 0.1, height + 1.2 + 0.1], [-side + 8 - gap - 0.1, height + 1.2 + 0.1], [-side + 4 - gap, deck + 1.3]])
+  }
+  track = cut(track_plan, depth: length - 3.75)
+
+  // 小物を分ける部屋。1にすると仕切りがなくなる
+  let room = (length - 10 - (rooms - 1) * 1.6) / rooms
+  sketch wells_plan on xy(deck) {
+    wells = repeat(rect(room, width - 13, corner: 5), at: grid(center: [0, 0], count: [rooms, 1], step: [room + 1.6, 1]))
+  }
+  wells = cut(wells_plan, depth: deck - 2)
+
+  // カチッと止まるくぼみ。閉じた位置と開いた位置の2か所
+  let click = formula(x, is: polygon([[x - 3.1, side - 4.5], [x - 3.1, side - 3.85], [x - 2.1, side - 2.9], [x + 2.1, side - 2.9], [x + 3.1, side - 3.85], [x + 3.1, side - 4.5]]))
+  sketch clicks_plan on xy(deck + 1.3) {
+    a = click(-half + 9)
+    b = click(-half + 9 + travel)
+    all = a + b + mirror(a + b, across: x)
+  }
+  clicks = cut(clicks_plan, depth: 1.5)
+
+  // 指がかかる縦溝
+  sketch grip_plan on xy {
+    flutes = repeat(circle(d: 4.4), at: row(from: [-30, -side - 1.4], to: [30, -side - 1.4], count: 11))
+    all = flutes + mirror(flutes, across: x)
+  }
+  grip = cut(grip_plan)
+
+  frame rail = place(origin: [0, 0, deck], z: [1, 0, 0], x: [0, 1, 0])
+  frame print_bed = place(body.bottom, at: [0, 0])
+}

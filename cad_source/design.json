@@ -1,0 +1,24 @@
+{
+ "v": 1,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-22T06:24:13Z"
+ },
+ "title": "MakerWorld 候補 12 案",
+ "units": "metric",
+ "couldInjure": true,
+ "suggest": [
+  {
+   "title": "Try it",
+   "about": "候補を動かして比べる"
+  },
+  {
+   "title": "Compare designs",
+   "about": "印刷時間と材料の目安を並べる"
+  },
+  {
+   "title": "Test hooks",
+   "about": "テープを引く力でフックは持つか"
+  }
+ ]
+}

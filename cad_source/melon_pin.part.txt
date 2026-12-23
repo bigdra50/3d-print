@@ -1,0 +1,17 @@
+partdown 2
+part "スイカ 底の留め具" {
+  material "PLA"
+  color "#46484b"
+  made by print(walls: 3, infill: 30)
+  or made by print(process: "SLS"), material "PA12"
+
+  // 皮と黒い筒を下から留める。寝かせて刷る
+  sketch side_plan on xz {
+    head = rect(24, 1.3, center: [0, 0.85])
+    leg = polygon([[-4, 1], [-4, 14.2], [-4.9, 14.4], [-4.9, 15.4], [-3, 18.6], [-2, 18.6], [-2, 1.5], [2, 1.5], [2, 18.6], [3, 18.6], [4.9, 15.4], [4.9, 14.4], [4, 14.2], [4, 1]])
+    all = head + leg
+  }
+  pin = extrude(side_plan, 8, both: true)
+  frame here = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(pin.front, at: [0, 0])
+}

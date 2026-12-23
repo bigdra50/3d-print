@@ -1,0 +1,62 @@
+partdown 2
+part "ハートの小箱 本体" {
+  material "PLA"
+  color "#b8324a"
+  // why: ふたを開いて横に並べ、ちょうつがいでつないだまま刷る
+  made by print(walls: 3, infill: 15, in_place: true, supports: false)
+  or made by print(process: "SLS", in_place: true), material "PA12"
+
+  // 54 は、開いた形が A1 mini の台に入る上限
+  param size: length = 48 in 40..54 "ハートの大きさ"
+  param height: length = 20 in 18..40 "本体の高さ"
+  param lid_h: length = 11 in 10..14 "ふたの高さ"
+  param wall: length = 2.6 in 2.4..3 "壁の厚さ"
+  param gap: length = 0.35 in 0.25..0.5 "ちょうつがいのすき間"
+  // ちょうつがいの軸は x = 0。閉じると、ふたと本体の縁が 0.3 mm あけて向かい合う
+  let r = 4.2
+  let d = r + 0.6
+  let axis_z = (height + lid_h + 0.3) / 2
+  let heart = formula(s, grow, is: offset(round(rect(size, size, center: [s * (d + size / 2), 0]) + circle(r: size / 2, center: [s * (d + size), 0]) + circle(r: size / 2, center: [s * (d + size / 2), size / 2]), 3), grow))
+  // ふしの長さと位置。5つを交互に並べる
+  let pitch = 8
+  let y0 = 2 - 2.5 * pitch
+  let face = 0.4
+  // 留め具の爪が入る高さ
+  let catch_z = height - 7.5
+
+  sketch plan on xy { outline = heart(1, 0) }
+  body = extrude(plan, height)
+  bed_edge = chamfer(edges(body.bottom), 0.5)
+  sketch room_plan on body.top { outline = heart(1, -wall) }
+  room = cut(room_plan, depth: height - 2)
+  // ふたの内側にはまる細い縁
+  sketch lip_plan on xy(height - 0.5) { ring = heart(1, 1 - wall) - heart(1, -wall) }
+  lip = extrude(lip_plan, 2)
+
+  // ちょうつがいのふし。下は45度の斜面で壁につながる
+  let k = r * sqrt(0.5)
+  let knuckle = formula(is: circle(r: r, center: [0, axis_z]) + polygon([[-k, axis_z - k], [d + 0.5, axis_z - 2 * k - d - 0.5], [d + 0.5, axis_z + r - 0.05], [0, axis_z + r - 0.05]]))
+  sketch knuckle_a_plan on xz(-y0 - pitch + face / 2) { outline = knuckle() }
+  knuckle_a = extrude(knuckle_a_plan, pitch - face)
+  sketch knuckle_b_plan on xz(-y0 - 3 * pitch + face / 2) { outline = knuckle() }
+  knuckle_b = extrude(knuckle_b_plan, pitch - face)
+  sketch knuckle_c_plan on xz(-y0 - 5 * pitch + face / 2) { outline = knuckle() }
+  knuckle_c = extrude(knuckle_c_plan, pitch - face)
+  // 円すいの軸受け。ふたの円すいの軸を受ける
+  let e = face / 2
+  let cup = formula(y, way, is: polygon([[0, y - way * 0.5], [2.6 + 0.5 + 0.5, y - way * 0.5], [2.6 + 0.5, y], [0.6 + 0.5, y + way * 2.4], [0, y + way * 2.4]]))
+  sketch cups_plan on place(origin: [0, 0, axis_z], z: [0, 0, 1], x: [1, 0, 0]) {
+    cups = cup(y0 + pitch - e, -1) + cup(y0 + 2 * pitch + e, 1) + cup(y0 + 3 * pitch - e, -1) + cup(y0 + 4 * pitch + e, 1)
+  }
+  cups = cut(cups_plan, axis: y)
+
+  // 留め具の爪がはまる溝
+  sketch catch_plan on place(origin: [d + size, 0, 0], z: [sin(14 deg), -cos(14 deg), 0], x: [cos(14 deg), sin(14 deg), 0]) {
+    notch = polygon([[size / 2 + 0.5, catch_z - 2.1], [size / 2 - 0.95, catch_z - 0.65], [size / 2 - 0.95, catch_z + 0.65], [size / 2 + 0.5, catch_z + 2.1]])
+  }
+  catch_notch = cut(catch_plan, axis: y, angle: 28 deg)
+
+  frame pivot = place(origin: [0, 0, axis_z], z: [0, 1, 0], x: [1, 0, 0])
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

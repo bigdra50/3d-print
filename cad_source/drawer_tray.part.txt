@@ -1,0 +1,73 @@
+partdown 2
+part "積みかさね引き出し 引き出し" {
+  param depth: length = 60 in 50..120 "奥行き"
+  param gap: length = 0.35 in 0.25..0.5 "引き出しのすき間"
+  param spring: length = 1.4 in 1.2..2.2 "カチッと鳴るばねの厚さ"
+  use shell = part("drawer_shell.part", depth: depth, gap: gap)
+  material "PLA"
+  color "#1f9d94"
+  made by print(walls: 3, infill: 15, in_place: true, supports: false)
+  or made by print(process: "SLS", in_place: true), material "PA12"
+
+  let tall = shell.high - shell.low - 2 * gap
+  let back = shell.back
+  let step = shell.step
+  // 胴は細く、奥の耳だけが枠いっぱいに広い。耳が枠のせまい口で止まる
+  let ear = shell.bay - gap
+  let half = ear - step
+  let ear_y = shell.travel - 27.15 - gap
+  let inner = half - 1.8
+  let ramp = 17
+
+  sketch plan on xy {
+    side = polygon([[-1, -30], [half, -30], [half, ear_y - step], [ear, ear_y], [ear, back - 0.75 - step], [half, back - 0.75], [half, back - 0.4], [half - 0.4, back], [-1, back]])
+    outline = side + mirror(side, across: y)
+  }
+  box = extrude(plan, tall)
+  foot_rim = chamfer(edges(box.back, box.top + box.bottom), 0.4)
+
+  sketch room_plan on box.top { room = rect(2 * inner, back - 1.8 + 27, center: [0, (back - 1.8 - 27) / 2]) }
+  room = cut(room_plan, depth: tall - 1.8)
+
+  // why: 前板は刷るときに天井になる。底と両わきの45度の斜面で受けて、橋渡しを短くする
+  sketch floor_ramp_plan on yz { wedge = polygon([[-27.5, 1.3], [ramp - 26.5, 1.3], [-27.5, 1.8 + ramp + 0.5]]) }
+  floor_ramp = extrude(floor_ramp_plan, 2 * inner + 0.4, both: true)
+  sketch side_ramp_plan on xy(1) {
+    wedge = polygon([[inner + 0.3, -27.5], [inner + 0.3, ramp - 26.7], [inner - ramp - 0.5, -27.5]])
+    both_wedges = wedge + mirror(wedge, across: y)
+  }
+  side_ramps = extrude(side_ramp_plan, tall - 1)
+
+  // 指をかける大きなえぐり
+  sketch scoop_plan on xz(30) { scoop = circle(r: 13, center: [0, 32]) }
+  scoop = cut(scoop_plan, depth: 4)
+  // ケースとそろいの矢羽根
+  sketch chevron_plan on xz(30) {
+    chevron = stroke([[-22, 0], [0, -11], [22, 0]], width: 2)
+    chevrons = repeat(chevron, at: row(from: [0, 16], to: [0, 21], count: 2)) & rect(48, 22, center: [0, 13])
+  }
+  chevrons = cut(chevron_plan, depth: 0.8)
+
+  // 側面のばね腕。奥の端が自由に動き、台の上から刷り始められる
+  sketch band_plan on xy(20) {
+    clear = rect(3, back + 1 - (ear_y - 3), center: [half + 1.5, (back + 1 + ear_y - 3) / 2])
+    free_end = rect(1.5, 3, center: [inner - 0.75 + 1.8 - spring, back - 0.4])
+    all = clear + free_end
+    both_sides = all + mirror(all, across: y)
+  }
+  band = cut(band_plan, depth: 12)
+  let root = shell.click_y - 18
+  let slit = formula(is: rect(half - inner + 2, back + 1 - root, center: [(half + inner) / 2, (back + 1 + root) / 2]))
+  sketch slit_high_plan on xy(20) { slits = slit() + mirror(slit(), across: y) }
+  slit_high = cut(slit_high_plan, depth: 1)
+  sketch slit_low_plan on xy(9) { slits = slit() + mirror(slit(), across: y) }
+  slit_low = cut(slit_low_plan, depth: 1)
+  let tip = shell.bay + shell.click
+  sketch nub_plan on xy(10) {
+    nub = polygon([[half - 0.5, shell.click_y - 1.1 - tip + half], [tip, shell.click_y - 0.6], [tip, shell.click_y + 0.6], [half - 0.5, shell.click_y + 1.1 + tip - half]])
+    both_nubs = nub + mirror(nub, across: y)
+  }
+  nubs = extrude(nub_plan, 8)
+
+  frame runner = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+}

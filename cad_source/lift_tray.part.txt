@@ -1,0 +1,72 @@
+partdown 2
+part "引くトレイ" {
+  use body = part("lift_body.part")
+  material "PLA"
+  color "#ece5d8"
+  made by print(walls: 3, infill: 15)
+  or made by print(process: "SLS"), material "PA12"
+
+  param tray_deep: length = 44 in 35..60 "トレイの奥行き"
+  param tray_h: length = 28 in 20..36 "トレイの高さ"
+  param rooms: count = 3 in 1..5 "トレイの仕切りの数"
+  param ramp: length = 42 in 38..48 "斜めの溝の長さ"
+  param click: length = 0.5 in 0..0.9 "開いた所で止める山の高さ"
+
+  let gap = 0.6
+  let w = body.wide
+  let yf = -gap - tray_deep
+  let arm_in = w / 2 - body.arm_t
+  let skin = body.skin
+  let r = body.roller_d / 2
+  let py = body.pin_y
+  let pz = body.pin_z
+  let s1 = 1
+  let s2 = s1 + ramp
+  let s3 = body.travel
+  let zt = pz + body.lift
+  let arm_h = zt + r + 5
+  let entry = py + s3
+  let room_w = (w - 4.8 + 2) / rooms
+
+  // 手前のトレイ
+  sketch tray_plan on xy { outline = rect(w, tray_deep, center: [0, yf + tray_deep / 2], corner: [0.6, 0.6, 9, 9], turn: 180 deg) }
+  tray = extrude(tray_plan, tray_h)
+  sketch room_plan on xy(tray_h) { room = repeat(rect(room_w - 2, tray_deep - 4.8, corner: 6), at: row(from: [-(rooms - 1) * room_w / 2, yf + tray_deep / 2], to: [(rooms - 1) * room_w / 2, yf + tray_deep / 2], count: rooms)) }
+  rooms_cut = cut(room_plan, depth: tray_h - 2)
+  // 小さい部品を指ですくい出せる丸い底
+  scoop = fillet(edges(rooms_cut.floor), 5)
+  // 指を掛けて引く切り欠き
+  sketch grip_plan on xz(-yf) { grip = circle(r: 44, center: [0, tray_h - 10 + 44]) }
+  grip = cut(grip_plan, depth: 8)
+
+  // 本体の外側を通る横板
+  sketch arm_plan on yz(arm_in) { arm = polygon([[-9, 0], [body.deep, 0], [body.deep, arm_h], [py + s2 - 8, arm_h], [-2, tray_h], [-9, tray_h]], corner: [0, 1, 5, 12, 6, 0]) }
+  arm = extrude(arm_plan, body.arm_t)
+
+  // ころが転がる斜めの溝。いっぱいに引いた位置で、段を真上から入れられる
+  sketch groove_plan on yz(w / 2 - skin) {
+    level = slot(from: [py, pz + 0.3], to: [py + s1, pz + 0.3], width: 2 * r + 0.6)
+    slope = slot(from: [py + s1, pz + 0.3], to: [py + s2, zt + 0.3], width: 2 * r + 0.6)
+    rest = slot(from: [py + s2, zt + 0.3], to: [py + s3, zt + 0.3], width: 2 * r + 0.6)
+    mouth = rect(s3 - s2 + r + 2.4, 40, center: [(py + s2 - 2 + entry + r + 0.4) / 2, zt + 20])
+    bump = polygon([[py + s3 - 6.2, zt - r - 1], [py + s3 - 6.2, zt - r], [py + s3 - 4.4, zt - r + click], [py + s3 - 3.8, zt - r + click], [py + s3 - 2.4, zt - r], [py + s3 - 2.4, zt - r - 1]])
+    groove = level + slope + rest + mouth - bump
+  }
+  groove = cut(groove_plan, depth: body.arm_t)
+
+  // 軸の動きが見える窓。溝の両端では外の板を残し、引く力を板全体で受ける
+  sketch slit_plan on yz(w / 2 + 1) {
+    slit = slot(from: [py + s1 + ramp * 0.22, pz + body.lift * 0.22], to: [py + s1 + ramp * 0.78, pz + body.lift * 0.78], width: body.pin_d + 1.6)
+  }
+  slit = cut(slit_plan, depth: 4)
+  left_arm = mirror(arm + groove + slit, across: yz)
+
+  // 動きの計算だけに使う、溝の床の形。止まり用の低い山は省く
+  let tilt = atan2(body.lift, ramp)
+  let nudge = r * tan(tilt / 2)
+  sketch floor_plan on yz { cam = polygon([[py - 30, -30], [py + 100, -30], [py + 100, zt - r], [py + s2 + nudge, zt - r], [py + s1 + nudge, pz - r], [py - 30, pz - r]]) }
+  frame cam = track(floor_plan)
+
+  frame slide = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame print_bed = place(tray.bottom, at: [0, 0])
+}

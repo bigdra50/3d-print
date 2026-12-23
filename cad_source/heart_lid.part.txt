@@ -1,0 +1,63 @@
+partdown 2
+part "ハートの小箱 ふた" {
+  use box = part("heart_box.part")
+  material "PLA"
+  color "#f2b8c0"
+  made by print(walls: 3, infill: 15, in_place: true, supports: false)
+  or made by print(process: "SLS", in_place: true), material "PA12"
+
+  param hook: length = 0.6 in 0.3..0.8 "カチッと留まる爪のかかり"
+
+  let size = box.size
+  let wall = box.wall
+  let d = box.d
+  let r = box.r
+  let axis_z = box.axis_z
+  let tall = box.lid_h
+  let y0 = box.y0
+  let pitch = box.pitch
+  let face = box.face
+  let heart = formula(s, grow, is: offset(round(rect(size, size, center: [s * (d + size / 2), 0]) + circle(r: size / 2, center: [s * (d + size), 0]) + circle(r: size / 2, center: [s * (d + size / 2), size / 2]), 3), grow))
+
+  // 上の面を下にして、開いた向きで描く
+  sketch plan on xy { outline = heart(-1, 0) }
+  plate = extrude(plan, tall)
+  bed_edge = chamfer(edges(plate.bottom), 0.5)
+  sketch room_plan on plate.top { outline = heart(-1, -wall) }
+  room = cut(room_plan, depth: tall - 2)
+  // 本体の細い縁が入る段
+  sketch step_plan on plate.top { outline = heart(-1, 1.35 - wall) }
+  step = cut(step_plan, depth: 2)
+
+  // 段々に重なる小さなハートの彫り込み
+  sketch hearts_plan on plate.bottom {
+    rings = heart(-1, -7) - heart(-1, -8.6) + heart(-1, -13) - heart(-1, -14.6)
+    all = mirror(rings, across: x)
+  }
+  hearts = cut(hearts_plan, depth: 0.6)
+
+  // ちょうつがいのふし。縁より上は、閉じたときに本体の壁に当たらないよう離す
+  let k = r * sqrt(0.5)
+  let knuckle = formula(is: circle(r: r, center: [0, axis_z]) + polygon([[k, axis_z - k], [-d - 0.5, axis_z - 2 * k - d - 0.5], [-d - 0.5, tall - 0.5], [-r, tall - 0.5], [-r, axis_z], [0, axis_z]]))
+  sketch knuckle_a_plan on xz(-y0 - 2 * pitch + face / 2) { outline = knuckle() }
+  knuckle_a = extrude(knuckle_a_plan, pitch - face)
+  sketch knuckle_b_plan on xz(-y0 - 4 * pitch + face / 2) { outline = knuckle() }
+  knuckle_b = extrude(knuckle_b_plan, pitch - face)
+  // 両側の円すいの軸
+  let e = face / 2
+  let cone = formula(y, way, is: polygon([[0, y + way * 0.5], [2.6, y + way * 0.5], [2.6, y], [0.6, y - way * 2], [0, y - way * 2]]))
+  sketch cones_plan on place(origin: [0, 0, axis_z], z: [0, 0, 1], x: [1, 0, 0]) {
+    cones = cone(y0 + pitch + e, 1) + cone(y0 + 2 * pitch - e, -1) + cone(y0 + 3 * pitch + e, 1) + cone(y0 + 4 * pitch - e, -1)
+  }
+  cones = revolve(cones_plan, axis: y)
+
+  // しなる留め具。根元だけが壁につながり、先の爪が本体の溝にはまる
+  let hook_z = 2 * axis_z - box.catch_z
+  let far = size / 2
+  sketch latch_plan on place(origin: [-d - size, 0, 0], z: [-sin(12 deg), cos(12 deg), 0], x: [-cos(12 deg), -sin(12 deg), 0]) {
+    latch = polygon([[far - 0.8, 0.5], [far + 1.4, 0.5], [far + 1.9, 1], [far + 1.9, hook_z + 1.5], [far + 3, hook_z + 2.6], [far + 3, hook_z + 3.4], [far + 0.9, hook_z + 3.4], [far + 0.5, hook_z + 0.9 + hook], [far - hook, hook_z + 0.4], [far - hook, hook_z - 0.4], [far + 0.5, hook_z - 0.9 - hook], [far + 0.5, 4.5], [far - 0.8, 4.5]])
+  }
+  latch = revolve(latch_plan, axis: y, angle: 24 deg)
+
+  frame hinge = place(origin: [0, 0, axis_z], z: [0, 1, 0], x: [1, 0, 0])
+}

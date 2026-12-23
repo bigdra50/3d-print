@@ -1,0 +1,51 @@
+partdown 2
+part "はめたまま刷るケース ふた" {
+  param length: length = 176 in 88..176 "長さ（刷るときの高さ）"
+  param width: length = 98 in 56..176 "幅"
+  param spring: length = 2.2 in 1.6..2.8 "カチッと鳴るばねの厚さ"
+  use body = part("inplace_body.part", length: length, width: width)
+  material "PLA"
+  color "#3d7ea6"
+  made by print(walls: 3, infill: 15, in_place: true, supports: false)
+  let half = length / 2
+  let edge = body.edge
+  let neck = body.neck
+  let click_x = body.click_x
+  let bump = body.bump
+
+  // 両端の薄い舌が、本体のふちの下を走る
+  sketch section on yz(-half) {
+    outline = polygon([[-edge, 0], [edge, 0], [edge, body.tongue], [neck, body.tongue], [neck, body.plate], [-neck, body.plate], [-neck, body.tongue], [-edge, body.tongue]])
+  }
+  plate = extrude(section, length)
+
+  // 閉じた端の止まり。下向きになる斜面は45度
+  sketch stop_plan on xy {
+    corner_cut = polygon([[-half - 1, edge - 1.6], [5 - half, edge - 1.6], [6.6 - half, edge], [6.6 - half, edge + 1], [-half - 1, edge + 1]])
+    both_cuts = corner_cut + mirror(corner_cut, across: x)
+  }
+  stops = cut(stop_plan)
+
+  // 両端がつながったばね。まん中の山が本体のくぼみにはまる
+  sketch bump_plan on xy {
+    nub = polygon([[click_x - 1 - 1.732 * bump, edge], [click_x - 1, edge + bump], [click_x + 1, edge + bump], [click_x + 1 + 1.732 * bump, edge], [click_x + 2, edge - 0.6], [click_x - 2, edge - 0.6]])
+    both_nubs = nub + mirror(nub, across: x)
+  }
+  nubs = extrude(bump_plan, body.tongue)
+  sketch spring_plan on xy {
+    opening = slot(from: [click_x - 29, edge - spring - 0.7], to: [click_x + 29, edge - spring - 0.7], width: 1.4)
+    openings = opening + mirror(opening, across: x)
+  }
+  springs = cut(spring_plan)
+
+  // 親指で押す矢羽根の溝
+  let k = min(width / 110, 1.4)
+  sketch thumb_plan on xy(body.plate) {
+    chevron = stroke([[-9 * k, -18 * k], [7 * k, 0], [-9 * k, 18 * k]], width: 3.4)
+    chevrons = repeat(chevron, at: row(from: [0, 0], to: [half - 16 * k, 0], count: 5))
+  }
+  thumb = cut(thumb_plan, depth: 1.2)
+  foot_rim = chamfer(edges(plate.start), 0.6)
+
+  frame runner = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+}

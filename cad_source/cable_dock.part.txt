@@ -1,0 +1,33 @@
+partdown 2
+part "矢羽根ケーブルドック" {
+  material "PLA"
+  color "#6c5b7b"
+  made by print(walls: 3, infill: 25)
+  or made by print(process: "SLS"), material "PA12"
+
+  param cables: count = 5 in 2..7 "ケーブルの本数"
+  param throat: length = 4.2 in 3..5 "ケーブルの通り道の幅"
+  param pitch: length = 20 in 18..26 "ケーブルの間隔"
+  param depth: length = 26 in 18..40 "奥行き"
+  let long = cables * pitch + 8
+  let first = -(cables - 1) * pitch / 2 - 2
+
+  // 正面から見た形。くの字の道に入ったケーブルは上へ抜けにくい
+  sketch front_plan on xz(depth / 2) {
+    outer = rect(long, 17, center: [0, 8.5], corner: [6, 6, 1, 1])
+    way = stroke([[0, 5.6], [4.6, 11.4], [0, 17.8]], width: throat)
+    hollow = circle(d: throat + 0.8, center: [0, 5.6])
+    mouth = polygon([[-throat / 2 - 2.4, 17.6], [0.4, 13.6], [throat / 2 + 1.4, 17.6]])
+    ways = repeat(way + hollow + mouth, at: row(from: [first, 0], to: [-first - 4, 0], count: cables))
+    outline = outer - ways
+  }
+  body = extrude(front_plan, depth, down: true)
+
+  // 前を低くする斜面
+  sketch slope_plan on yz { slope = polygon([[-depth / 2 - 1, 11], [-depth / 2 + 7, 18], [-depth / 2 - 1, 18]]) }
+  slope = cut(slope_plan)
+  bed_edge = chamfer(edges(body.bottom), 0.5)
+
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(body.bottom, at: [0, 0])
+}

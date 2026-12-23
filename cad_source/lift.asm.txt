@@ -1,0 +1,12 @@
+partdown 2
+assembly "せり上がる収納" {
+  use lift_body = part("lift_body.part")
+  use lift_tray = part("lift_tray.part")
+  use lift_rack = part("lift_rack.part")
+  use lift_rollers = part("lift_roller.part", copies: 2)
+  joint pull_tray = prismatic(lift_body.pull, lift_tray.slide, same_way: true, limit: 0..52, at: 52)
+  joint rack_rise = prismatic(lift_body.rise, lift_rack.seat, same_way: true, free: true, at: 30)
+  close ramp_ride = rides(lift_rack.axles, lift_tray.cam, radius: 5.2)
+  joint roller_right = fixed(lift_rack.axles, lift_rollers[0].middle, same_way: true, offset_a: place(origin: [0, 0, 71], z: [0, 0, 1], x: [1, 0, 0]))
+  joint roller_left = fixed(lift_rack.axles, lift_rollers[1].middle, same_way: true, offset_a: place(origin: [0, 0, -71], z: [0, 0, 1], x: [1, 0, 0]))
+}
