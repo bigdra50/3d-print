@@ -1,0 +1,27 @@
+[render]
+viewports = [[1440, 900], [390, 844]]
+[accent]
+colors = ["#d92d20"]
+max_per_state = 12
+[labels]
+selector = "[data-ui-label]"
+[glossary]
+overlap = "重なり"
+hook_taken = "穴の取り合い"
+off_side = "横へのはみ出し"
+is_new = "新規"
+[[states]]
+name = "plan"
+url = "skadis-simulator.html?demo=plan"
+[[states]]
+name = "now"
+url = "skadis-simulator.html?demo=now"
+[[states]]
+name = "selected"
+url = "skadis-simulator.html?demo=selected"
+[[states]]
+name = "empty"
+url = "skadis-simulator.html?demo=empty"
+[[states]]
+name = "loaderror"
+url = "skadis-simulator.html?demo=loaderror"

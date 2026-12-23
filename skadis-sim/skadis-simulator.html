@@ -1,0 +1,284 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Skadis シミュレーター</title><style>:root{--wall:#eceeed;--line:#c3c9c8;--ink:#1c2024;--soft:#59626a;--new:#7cc4d8;--pick:#f2c230;--bad:#d92d20}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wall);color:var(--ink);font:15px/1.5 system-ui,"Hiragino Sans",sans-serif}
+button,select,input{font:inherit;color:inherit}
+button,select,input{min-height:36px;border:1px solid var(--line);border-radius:6px;background:#fff;padding:4px 10px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--ink)}button:disabled{color:#8b9399;cursor:default}
+:focus-visible{outline:3px solid #2b6f86;outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line)}
+h1{font-size:20px;margin:0 auto 0 0}h2{font-size:15px;margin:0 0 6px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;padding:16px 20px;align-items:start}
+#board{display:block;width:100%;max-height:calc(100vh - 128px);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+main>div{position:sticky;top:12px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--soft);margin:8px 0 0}
+.legend i{display:inline-block;width:14px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+aside section{padding:0 0 16px;margin-bottom:16px;border-bottom:1px solid var(--line)}aside section:last-child{border:0}
+ul{list-style:none;margin:0;padding:0}li{display:flex;align-items:center;gap:8px;padding:3px 0}li>span{flex:1;min-width:0}
+li select{width:132px;font-size:13px}li button{font-size:13px}
+.issue{width:100%;text-align:left;border-left:6px solid var(--bad)}
+.muted{color:var(--soft);font-size:13px;margin:4px 0}
+#msg{margin:0;padding:8px 20px;background:#fff3c9}#msg:empty{display:none}
+.dims{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}.dims input{width:76px}
+.item{cursor:grab;touch-action:none}.item:active{cursor:grabbing}.item:focus{outline:none}.item:focus-visible .frame{stroke:#fff;stroke-width:3}
+.name{font-size:13px;fill:#fff;paint-order:stroke;stroke:#1f2225;stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+@media(max-width:860px){main>div{position:static}main{grid-template-columns:minmax(0,1fr);padding:12px}header{padding:10px 12px}h1{width:100%}button,select,input{min-height:44px}.name{font-size:20px}#board{max-height:none}}
+</style></head><body>
+<header><h1>Skadis シミュレーター</h1><button id="now">今の壁</button><button id="plan">提案の配置</button><button id="undo">元に戻す</button><button id="redo">やり直す</button><button id="save">保存</button><button id="open">読み込む</button><input type="file" id="file" accept=".json,application/json" hidden></header>
+<p id="msg" role="status"></p>
+<main><div><svg id="board" viewBox="-6 -6 772 750" role="group" aria-label="76×56 cm のボード"></svg>
+<div class="legend"><span><i style="background:#7cc4d8"></i>新しく刷る物</span><span><i style="background:#f2c230"></i>選んでいる物</span><span><i style="background:#7f8688"></i>中の物が上に出る分（目安）</span><span>ドラッグか矢印キーで、穴に合わせて動きます</span></div></div>
+<aside><section id="issues"></section><section id="picked" hidden></section><section id="desk"></section><section id="drawer"></section><section id="held"></section><section id="off"></section>
+<section><h2>物を加える</h2><form id="add"><input name="name" required maxlength="60" placeholder="名前" aria-label="名前" style="width:100%"><div class="dims">幅<input name="w" type="number" min="20" max="400" required aria-label="幅">高さ<input name="h" type="number" min="10" max="500" required aria-label="高さ">mm<button>加える</button></div></form></section></aside></main>
+<script>(()=>{'use strict';const PHOTO='';
+// 単位は mm。原点はボードの左上で、y は下向き。
+const BOARD={w:760,h:560};
+// 壁の写真を正面向きに直して合わせた並び。奇数段が18個、偶数段が19個
+const HOLES=[];
+for(let j=0;j<27;j++)for(let x=j%2?20:40;x<760;x+=40)if(x<=(j%2?740:720))HOLES.push([x,20+20*j]);
+const KEY=new Set(HOLES.map(h=>h.join()));
+const isHole=(x,y)=>KEY.has(Math.round(x)+','+Math.round(y));
+// 写真でねじが入っている4か所
+const SCREWS=[[60,40],[740,40],[40,500],[720,500]];
+const MIN=2;
+const hooksOf=w=>Math.min(5,Math.max(1,Math.floor((w-12)/40)+1));
+const hooks=(t,p=t)=>{const n=t.nh??hooksOf(t.w);return Array.from({length:n},(_,k)=>[p.x+(t.hx??t.w/2)+40*(k-(n-1)/2),p.y+t.hy])};
+function snap(t,x,y){
+  const off=hooks(t,{x:0,y:0});let best=null,bd=Infinity;
+  for(const[hx,hy]of HOLES){const p={x:hx-off[0][0],y:hy-off[0][1]};
+    const d=(p.x-x)**2+(p.y-y)**2;
+    if(d<bd&&off.every(o=>isHole(p.x+o[0],p.y+o[1]))){bd=d;best=p}}
+  return best;
+}
+const intersect=(a,b)=>{const x=Math.max(a.x,b.x),y=Math.max(a.y,b.y),w=Math.min(a.x+a.w,b.x+b.w)-x,h=Math.min(a.y+a.h,b.y+b.h)-y;
+  return w>MIN&&h>MIN?{x,y,w,h}:null};
+const inside=(st,id)=>st.items.filter(t=>t.place==='in:'+id);
+// 中の物がホルダーより上へ出る分も、場所を取る
+const rect=(st,t)=>{const up=Math.max(t.up??0,...inside(st,t.id).map(q=>q.rise));return{x:t.x,y:t.y-up,w:t.w,h:t.h+up}};
+// 今その位置に掛かっている物どうしは、奥行きをずらして実際に収まっている
+const asPhoto=t=>{if(!t.photo)return false;const q=snap(t,...t.photo);return Math.hypot(q.x-t.x,q.y-t.y)<1};
+const base=t=>({x:t.x,y:t.y-(t.up??0),w:t.w,h:t.h+(t.up??0)});
+function problems(st){
+  const out=[],wall=st.items.filter(t=>t.place==='wall'),used=new Map(SCREWS.map(s=>[s.join(),null]));
+  wall.forEach((a,i)=>{const ra=rect(st,a);
+    if(!asPhoto(a)&&(ra.x<-MIN||ra.x+ra.w>BOARD.w+MIN))out.push({kind:'off_side',a:a.id});
+    for(const b of wall.slice(i+1)){if(asPhoto(a)&&asPhoto(b)&&intersect(base(a),base(b)))continue;const at=intersect(ra,rect(st,b));if(at)out.push({kind:'overlap',a:a.id,b:b.id,at})}
+    for(const h of hooks(a)){const k=h.map(Math.round).join();if(used.has(k)){const b=used.get(k);
+      if(asPhoto(a)&&(b===null||asPhoto(st.items.find(t=>t.id===b))))continue;
+      if(!out.some(o=>o.a===(b??a.id)&&(b===null?o.kind==='hook_taken':o.b===a.id)))out.push(b===null?{kind:'hook_taken',a:a.id}:{kind:'hook_taken',a:b,b:a.id})}
+      else used.set(k,a.id)}});
+  return out;
+}
+const patch=(st,id,ch)=>({...st,items:st.items.map(t=>t.id===id?{...t,...ch}:t)});
+function setPlace(st,id,place){
+  const n=patch(st,id,{place});
+  return place==='off'?{...n,items:n.items.map(t=>t.place==='in:'+id?{...t,place:'drawer'}:t)}:n;
+}
+const remove=(st,id)=>{const n=setPlace(st,id,'off');return{...n,items:n.items.filter(t=>t.id!==id)}};
+const history=now=>({past:[],now,next:[]});
+const push=(h,now)=>({past:[...h.past,h.now].slice(-200),now,next:[]});
+const undo=h=>h.past.length?{past:h.past.slice(0,-1),now:h.past.at(-1),next:[h.now,...h.next]}:h;
+const redo=h=>h.next.length?{past:[...h.past,h.now],now:h.next[0],next:h.next.slice(1)}:h;
+// 写真の物は、近い穴にフックがあるとみなし、写真の位置のまま掛かるようにする
+function fit(t){
+  if(!t.photo)return t;const[x,y]=t.photo,q=snap(t,x,y);
+  return{...t,hx:t.w/2+q.x-x,hy:t.hy+q.y-y};
+}
+function resize(st,id,w,h){
+  const t=st.items.find(q=>q.id===id),n={...t,w,h,hy:Math.min(t.hy,h)};
+  if(t.hx!==undefined)n.hx=t.hx*w/t.w;
+  return patch(st,id,t.place==='wall'?{...n,...snap(n,t.x,t.y)}:n);
+}
+// 直す所が増えない場所のうち、左上に近いもの。無ければ null
+function freeSpot(st,t){
+  const base=problems(setPlace(st,t.id,'off')).length;
+  for(let y=0;y<=BOARD.h-t.h;y+=20)for(let x=0;x<=BOARD.w-t.w;x+=20){
+    const p=snap(t,x,y);if(p.x<0||p.y<0||p.x+t.w>BOARD.w||p.y+t.h>BOARD.h)continue;
+    if(problems(patch(st,t.id,{...p,place:'wall'})).length<=base)return p}
+  return null;
+}
+function build(things,places){
+  return{items:things.map(fit).map(t=>{const p=places[t.id];
+    if(Array.isArray(p)){const q=snap(t,...p);return{...t,place:'wall',x:q.x,y:q.y}}
+    return{...t,place:p??(t.kind==='mount'?'off':'drawer'),x:0,y:0}})};
+}
+const serialize=st=>JSON.stringify({app:'skadis-sim',v:1,items:st.items});
+const num=(v,a,b)=>typeof v==='number'&&Number.isFinite(v)&&v>=a&&v<=b;
+function parse(text){
+  const no=why=>({ok:false,why});let d;
+  try{d=JSON.parse(text)}catch{return no('ファイルの中身を読めません')}
+  if(!d||d.app!=='skadis-sim'||d.v!==1||!Array.isArray(d.items))return no('このシミュレーターの保存ファイルではありません');
+  const ids=new Set();
+  for(const t of d.items){
+    if(!t||typeof t.id!=='string'||!/^[\w-]{1,40}$/.test(t.id)||typeof t.name!=='string'||t.name.length>60||ids.has(t.id))return no('物の名前か番号が正しくありません');
+    ids.add(t.id);
+    if(t.kind!=='mount'&&t.kind!=='small')return no('物の種類が正しくありません');
+    if(t.kind==='mount'&&!(num(t.w,20,400)&&num(t.h,10,500)&&num(t.hy,0,500)&&(t.up===undefined||num(t.up,0,400))&&(t.nh===undefined||num(t.nh,1,5)&&Number.isInteger(t.nh))&&(t.hx===undefined||num(t.hx,0,400))&&num(t.x,-1000,1000)&&num(t.y,-1000,1000)))return no(t.name+'の寸法が正しくありません');
+    if(t.kind==='small'&&!num(t.rise,0,400))return no(t.name+'の寸法が正しくありません');
+    if(t.photo&&!(num(t.pw,1,1000)&&num(t.ph,1,1000)&&Array.isArray(t.photo)&&t.photo.length===2&&t.photo.every(v=>num(v,-1000,1000))))return no(t.name+'の写真の位置が正しくありません');
+  }
+  for(const t of d.items){
+    const ok=t.kind==='mount'?t.place==='wall'||t.place==='off':t.place==='desk'||t.place==='drawer'||d.items.some(h=>h.kind==='mount'&&h.place==='wall'&&t.place==='in:'+h.id);
+    if(!ok)return no(t.name+'の置き場所が見つかりません');
+    if(t.place==='wall'&&!hooks(t).every(h=>isHole(...h)))return no(t.name+'のフックが穴に合っていません');
+  }
+  return{ok:true,state:{items:d.items}};
+}
+// photo は壁の写真での左上の位置。寸法は写真からの目測で、本物より大きめのことがある
+const m=(id,name,x,y,x2,y2,hy)=>({id,kind:'mount',name,w:x2-x,h:y2-y,pw:x2-x,ph:y2-y,hy,photo:[x,y]});
+const n=(id,name,w,h,hy,art)=>({id,kind:'mount',name,w,h,hy,isNew:true,art});
+const s=(id,name,rise)=>({id,kind:'small',name,rise});
+const things=[
+m('gloves','手袋の棚',232,0,438,50,20),m('power','モバイルバッテリー',66,75,236,150,60),m('bin','小物入れ',0,208,130,330,20),
+{...m('driver','ドライバー立て',130,186,266,312,40),up:108},m('hook','テープのフック',257,122,325,176,20),m('box8','8マスの箱',348,110,460,212,20),
+m('cells','電池入れ',403,223,475,345,20),m('pruner','万能ばさみ',490,145,606,384,108),m('bosch','BOSCH のホルダー',575,20,670,60,20),
+{...m('wrench','レンチと緑テープ',628,0,760,170,40),nh:1},m('scissors','はさみ',625,103,706,320,60),m('scraper','スクレーパー',713,142,760,315,130),
+m('caliper','ノギス',610,328,690,565,15),m('pliers','ペンチ',682,343,760,450,60),m('tray','小さい棚',550,415,645,466,20),
+m('drill','ドリル刃',588,500,650,558,20),m('touch','Quest コントローラー',288,335,570,447,40),m('quest','Quest 本体',345,425,560,740,40),
+m('shelf','大きい棚',0,493,182,627,20),
+n('wires','配線材 3巻き',100,60,20,'spools'),n('nipper','ニッパー',54,140,40,'nipper'),n('strip','ワイヤーストリッパー',60,175,60,'stripper'),n('jumper','ジャンパー線',90,120,20,'jumper'),
+s('iron','はんだごてと台',0),s('mat','作業マット',0),s('bread','ブレッドボード',0),s('solder','使用中のはんだ',0),
+s('tweezer','ピンセット',25),s('ruler','15 cm 定規',55),s('hex','六角レンチ',30),s('wick','はんだ吸取線',0),s('tape','テープ類',0),s('scope','USB 顕微鏡',120),
+s('flux','フラックスの瓶',0),s('syringe','フラックスの注射器',0),s('spare','予備のはんだとこて先',0),s('parts','ピンヘッダーなどの部品',0),s('bits','袋入りのドリル刃',0)];
+const now=Object.fromEntries(things.map(t=>[t.id,t.photo&&t.kind==='mount'?t.photo:t.kind==='mount'?'off':'desk']));
+// 今の位置は使わず、左を Quest、中央をはんだと配線、右を一般工具にまとめた配置
+const plan={bosch:'off',gloves:[32,0],power:[46,215],bin:[0,88],driver:[230,166],hook:[257,2],box8:[368,210],cells:[143,83],pruner:[630,325],wrench:[628,0],scissors:[545,23],scraper:[493,122],caliper:[550,308],pliers:[682,183],tray:[370,315],drill:[608,240],touch:[8,295],quest:[25,425],shelf:[360,493],wires:[250,500],nipper:[373,0],strip:[290,300],jumper:[455,0],
+iron:'desk',mat:'desk',bread:'desk',solder:'desk',tweezer:'in:box8',ruler:'in:box8',hex:'in:driver',wick:'in:tray',tape:'in:hook',scope:'in:shelf',
+flux:'drawer',syringe:'drawer',spare:'drawer',parts:'drawer',bits:'drawer'};
+
+// 写真（2px = 1mm）から物だけを抜き出す輪郭
+const outline={gloves:'468,0 860,0 880,102 510,96',power:'132,148 262,148 316,284 132,284 132,148 344,148 470,148 472,285 386,300 382,285 344,165 344,148',
+driver:'265,165 300,152 335,165 380,345 385,375 400,420 425,420 418,385 440,378 460,420 515,420 530,440 530,610 500,625 300,620 255,490 262,440 350,420 335,340',
+bin:'0,425 285,420 290,625 130,665 0,662',hook:'512,250 650,250 650,352 520,352',box8:'695,220 925,220 925,425 720,425 695,270',cells:'805,447 950,447 950,690 803,690',
+pruner:'975,300 1050,285 1085,330 1120,450 1135,485 1135,530 1115,590 1110,650 1210,765 1180,770 1060,690 1020,650 1035,600 1005,545 990,490 975,480 1000,470',
+bosch:'1145,45 1345,45 1345,112 1145,112',
+wrench:'1355,0 1415,0 1415,60 1450,90 1448,125 1520,150 1520,165 1440,195 1435,320 1405,342 1330,240 1262,235 1262,218 1330,180 1320,130 1325,90 1360,60',
+scissors:'1250,215 1275,205 1330,240 1395,330 1360,380 1325,440 1358,630 1350,640 1310,500 1290,380 1255,350',
+scraper:'1475,285 1520,285 1520,630 1425,630 1430,540 1465,530',
+caliper:'1220,700 1300,680 1300,655 1325,655 1330,680 1378,682 1378,700 1355,710 1358,835 1340,840 1350,1148 1318,1150 1310,835 1285,830 1290,740 1255,740',
+pliers:'1400,688 1428,690 1425,800 1520,795 1520,870 1500,890 1385,890 1362,855 1365,790 1390,780',tray:'1142,835 1290,835 1290,930 1105,930 1105,892 1142,888',drill:'1175,1000 1300,995 1300,1115 1175,1115',
+touch:'680,700 760,675 800,692 950,692 1000,670 1045,700 1050,770 1140,860 1130,890 1090,885 900,830 800,830 620,890 578,900 550,1100 560,1265 545,1265 512,1060 560,890 580,840 690,750',
+quest:'730,890 780,860 900,850 1040,860 1100,920 1100,970 1115,980 1110,1230 1060,1350 990,1400 990,1480 760,1480 760,1400 680,1280 660,1200 700,945 735,935',
+shelf:'100,990 360,990 362,1050 170,1255 0,1255 0,1080'};
+// 写真で別の物に隠れている所を塗る形
+const patchShape={power:'132,148 470,148 472,280 132,280'};
+const $=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg';
+const S=(n,a={},...c)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);e.append(...c);return e};
+const H=(n,a={},...c)=>{const e=document.createElement(n);for(const k in a)k.startsWith('on')?e.addEventListener(k.slice(2),a[k]):a[k]===true?e.setAttribute(k,''):a[k]!==false&&a[k]!=null&&e.setAttribute(k,a[k]);e.append(...c);return e};
+const demo=new URLSearchParams(location.search).get('demo'),STORE='skadis-sim-v1';
+const WORD={overlap:'重なり',hook_taken:'穴の取り合い',off_side:'横へのはみ出し'};
+const store={get(){try{return localStorage.getItem(STORE)}catch{return null}},set(v){try{localStorage.setItem(STORE,v)}catch{}}};
+let hist,sel=null,msg='';
+{ const saved=demo?null:store.get(),r=saved?parse(saved):null;
+  if(saved&&!r.ok)msg='前回の配置を読めなかったので、提案の配置を開きました。';
+  hist=history(r?.ok?r.state:build(things,demo==='now'?now:plan)); }
+const st=()=>hist.now,get=id=>st().items.find(t=>t.id===id);
+function commit(n){hist=push(hist,n);msg='';if(!demo)store.set(serialize(n));draw()}
+function go(h){hist=h;if(sel&&!get(sel))sel=null;msg='';if(!demo)store.set(serialize(st()));draw()}
+function load(text){const r=parse(text);if(r.ok){sel=null;commit(r.state)}else{msg='読み込めませんでした。'+r.why+'。今の配置はそのままです。';draw()}}
+
+const ART={
+ spools:(w,h)=>['#e8e8e4','#3a3d40','#c8463c'].map((c,i)=>S('g',{},S('rect',{x:w*(.06+.31*i),y:h*.12,width:w*.26,height:h*.76,rx:3,fill:c}),S('rect',{x:w*(.04+.31*i),y:h*.05,width:w*.04,height:h*.9,rx:1,fill:'#cfd5d6'}),S('rect',{x:w*(.28+.31*i),y:h*.05,width:w*.04,height:h*.9,rx:1,fill:'#cfd5d6'}))),
+ jumper:(w,h)=>[S('rect',{x:0,y:0,width:w,height:h*.16,rx:3,fill:'#7cc4d8'}),...['#c8463c','#e08a2e','#e6cf3c','#4f9d5b','#3f7fc0','#8a62b0','#e8e8e4','#8a5a3a'].map((c,i)=>S('path',{d:`M${w*(.08+.11*i)} ${h*.1}V${h*.9}q${w*.03} ${h*.07} ${w*.06} 0V${h*.1}`,fill:'none',stroke:c,'stroke-width':2.4}))],
+ nipper:(w,h)=>[S('path',{d:`M${w*.42} ${h*.36}Q${w*.02} ${h*.6} ${w*.16} ${h*.97}`,fill:'none',stroke:'#2f7fc1','stroke-width':w*.16,'stroke-linecap':'round'}),S('path',{d:`M${w*.58} ${h*.36}Q${w*.98} ${h*.6} ${w*.84} ${h*.97}`,fill:'none',stroke:'#2f7fc1','stroke-width':w*.16,'stroke-linecap':'round'}),S('path',{d:`M${w*.5} ${h*.03}L${w*.7} ${h*.36}H${w*.3}Z`,fill:'#b9c0c4'}),S('rect',{x:w*.1,y:h*.24,width:w*.8,height:h*.12,rx:3,fill:'#7cc4d8'})],
+ stripper:(w,h)=>[S('path',{d:`M${w*.42} ${h*.4}Q${w*.05} ${h*.65} ${w*.2} ${h*.97}`,fill:'none',stroke:'#3f9a55','stroke-width':w*.17,'stroke-linecap':'round'}),S('path',{d:`M${w*.58} ${h*.4}Q${w*.95} ${h*.65} ${w*.8} ${h*.97}`,fill:'none',stroke:'#3f9a55','stroke-width':w*.17,'stroke-linecap':'round'}),S('path',{d:`M${w*.36} ${h*.03}H${w*.64}L${w*.7} ${h*.4}H${w*.3}Z`,fill:'#aab2b6'}),S('rect',{x:w*.08,y:h*.28,width:w*.84,height:h*.12,rx:3,fill:'#7cc4d8'})]};
+const box=(w,h)=>[S('rect',{width:w,height:h,rx:4,fill:'#7cc4d8','fill-opacity':.55})];
+const drawn=t=>t.photo&&outline[t.id]?[S('g',{transform:`scale(${t.w/t.pw} ${t.h/t.ph}) translate(${-t.photo[0]} ${-t.photo[1]}) scale(.5)`},...(patchShape[t.id]?[S('polygon',{points:patchShape[t.id],fill:'#3a3d40'})]:[]),PHOTO?S('g',{'clip-path':`url(#c-${t.id})`},S('use',{href:'#photo'})):S('polygon',{points:outline[t.id],fill:'#8e979b'}))]:(ART[t.art]??box)(t.w,t.h);
+
+const svg=$('#board');
+{ const defs=S('defs');if(PHOTO)defs.append(S('image',{id:'photo',href:PHOTO,width:1520,height:1480}));
+  for(const id in outline)defs.append(S('clipPath',{id:'c-'+id},S('polygon',{points:outline[id]})));
+  const holes=S('g',{fill:'#eceeed','fill-opacity':.5});for(const[x,y]of HOLES)holes.append(S('rect',{x:x-2.5,y:y-7.5,width:5,height:15,rx:2.5}));
+  const screws=S('g',{fill:'#a9b0b3'});for(const[x,y]of SCREWS)screws.append(S('circle',{cx:x,cy:y,r:6}));
+  svg.append(defs,S('rect',{width:760,height:560,rx:10,fill:'#1f2225'}),holes,screws,S('g',{id:'items'}),S('g',{id:'marks','pointer-events':'none'})); }
+
+function itemNode(t){
+  const r=rect(st(),t),up=t.y-r.y,g=S('g',{class:'item',transform:`translate(${t.x} ${t.y})`,'data-id':t.id,tabindex:0,role:'button','aria-label':t.name});
+  if(up)g.append(S('rect',{x:4,y:-up,width:t.w-8,height:up,rx:3,fill:'#eceeed','fill-opacity':.28}));
+  g.append(...drawn(t),S('rect',{class:'frame',width:t.w,height:t.h,rx:4,fill:'transparent',stroke:t.isNew?'#7cc4d8':'none','stroke-width':2}));
+  const isSel=t.id===sel;
+  if(isSel)g.append(S('rect',{x:-3,y:-3,width:t.w+6,height:t.h+6,rx:6,fill:'none',stroke:'#f2c230','stroke-width':4,'pointer-events':'none'}));
+  if(t.isNew||isSel||!PHOTO){const tx=S('text',{class:'name',x:t.w/2,y:Math.min(t.h-6,540-t.y),'text-anchor':'middle'},t.name);g.append(tx)}
+  return g;
+}
+const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
+let drag=null;
+svg.addEventListener('pointerdown',e=>{
+  const g=e.target.closest('.item');if(e.button)return;
+  if(!g){if(sel){sel=null;draw()}return}
+  const t=get(g.dataset.id),p=pt(e);drag={id:t.id,dx:p.x-t.x,dy:p.y-t.y,moved:false,sx:e.clientX,sy:e.clientY,pid:e.pointerId};
+  sel=t.id;// ここで描き直すと触れた要素が消え、touchstart が届かずスクロールになる
+  svg.setPointerCapture(e.pointerId);e.preventDefault();
+});
+// touch-action だけでは、物の上の縦ドラッグがスクロールになる
+svg.addEventListener('touchstart',e=>{if(e.target.closest('.item'))e.preventDefault()},{passive:false});
+svg.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.pid)return;if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<4)return;
+  drag.moved=true;const t=get(drag.id),p=pt(e),x=p.x-drag.dx,y=p.y-drag.dy;drag.p=snap(t,x,y);
+  drag.out=p.x<-20||p.x>780||p.y<-30||p.y>760;
+  const g=svg.querySelector(`[data-id="${t.id}"]`);g.setAttribute('transform',`translate(${x} ${y})`);g.style.opacity=.75;
+  const m=$('#marks');m.replaceChildren();if(drag.out)return;
+  m.append(S('rect',{x:drag.p.x,y:drag.p.y,width:t.w,height:t.h,rx:4,fill:'none',stroke:'#f2c230','stroke-width':3,'stroke-dasharray':'8 5'}));
+  for(const[hx,hy]of hooks(t,drag.p))m.append(S('rect',{x:hx-4,y:hy-9,width:8,height:18,rx:4,fill:'#f2c230'}));
+});
+const drop=e=>{if(!drag||e.pointerId!==drag.pid)return;const d=drag;drag=null;
+  if(e.type==='pointercancel'||!d.moved)return draw();
+  const t=get(d.id);if(d.out)return commit(setPlace(st(),d.id,'off'));
+  if(t.x===d.p.x&&t.y===d.p.y)return draw();commit(patch(st(),d.id,d.p))};
+svg.addEventListener('pointerup',drop);svg.addEventListener('pointercancel',drop);
+svg.addEventListener('focusin',e=>{const g=e.target.closest('.item');if(g&&!drag&&g.dataset.id!==sel){sel=g.dataset.id;draw();svg.querySelector(`[data-id="${sel}"]`)?.focus()}});
+const STEP={ArrowLeft:[-40,0],ArrowRight:[40,0],ArrowUp:[-20,-20],ArrowDown:[20,20]};
+addEventListener('keydown',e=>{
+  const field=/INPUT|SELECT/.test(e.target.tagName);
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&!field){e.preventDefault();return go(e.shiftKey?redo(hist):undo(hist))}
+  const g=e.target.closest?.('.item');if(!g)return;const t=get(g.dataset.id);
+  if(STEP[e.key]){e.preventDefault();const[dx,dy]=STEP[e.key],p=snap(t,t.x+dx,t.y+dy);commit(patch(st(),t.id,p));svg.querySelector(`[data-id="${t.id}"]`)?.focus()}
+  else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();commit(setPlace(st(),t.id,'off'))}
+});
+function hang(id){const t=get(id),p=freeSpot(st(),t);sel=id;commit(patch(st(),id,{...(p??snap(t,(BOARD.w-t.w)/2,(BOARD.h-t.h)/2)),place:'wall'}));
+  if(!p){msg='空いている場所が無いので、中央に置きました。まわりの物を動かしてください。';draw()}}
+function smallRow(t){
+  const s=H('select',{'aria-label':t.name+'の置き場所',onchange:e=>commit(setPlace(st(),t.id,e.target.value))},H('option',{value:'desk'},'机'),H('option',{value:'drawer'},'引き出し'),
+    ...st().items.filter(q=>q.place==='wall').map(q=>H('option',{value:'in:'+q.id},q.name)));
+  s.value=t.place;return H('li',{},H('span',{},t.name),s);
+}
+function draw(){
+  const s=st(),ps=problems(s),wall=s.items.filter(t=>t.place==='wall');
+  const order=[...wall].sort((a,b)=>(a.id===sel)-(b.id===sel));
+  $('#items').replaceChildren(...order.map(itemNode));
+  const m=$('#marks');m.replaceChildren();
+  for(const p of ps){if(p.at)m.append(S('rect',{x:p.at.x,y:p.at.y,width:p.at.w,height:p.at.h,fill:'#d92d20','fill-opacity':.75}));
+    else{const t=get(p.a);m.append(S('rect',{x:t.x,y:t.y,width:t.w,height:t.h,rx:4,fill:'none',stroke:'#d92d20','stroke-width':4}))}}
+  $('#msg').textContent=msg;
+  $('#undo').disabled=!hist.past.length;$('#redo').disabled=!hist.next.length;
+  $('#issues').replaceChildren(...(ps.length?[H('h2',{},`直す所 ${ps.length}件`),H('ul',{},...ps.map((p,i)=>H('li',{'data-ui-issue':'i'+i,'data-ui-issue-role':'detail'},
+    H('button',{class:'issue',onclick:()=>{sel=p.b??p.a;draw()}},H('span',{'data-ui-label':true},WORD[p.kind]),H('br'),get(p.a).name+(p.b?' と '+get(p.b).name:'')))))]
+    :[H('h2',{},'直す所はありません'),H('p',{class:'muted'},wall.length?'新しく重なる所はありません。':'壁には何も掛かっていません。')]));
+  const t=sel&&get(sel),box=$('#picked');box.hidden=!t;
+  if(t){const size=(k,v)=>H('input',{type:'number',min:k==='w'?20:10,max:k==='w'?400:500,value:Math.round(v),'aria-label':k==='w'?'幅':'高さ',onchange:e=>{
+      const n=Number(e.target.value);if(!e.target.value||n<Number(e.target.min)||n>Number(e.target.max)){msg=`${k==='w'?'幅':'高さ'}は ${e.target.min}〜${e.target.max} mm で入れてください。`;return draw()}
+      commit(resize(st(),t.id,k==='w'?n:t.w,k==='h'?n:t.h))}});
+    box.replaceChildren(H('h2',{},t.name,...(t.isNew?[' ',H('small',{class:'muted','data-ui-label':true},'新規')]:[])),
+      H('div',{class:'dims'},'幅',size('w',t.w),'高さ',size('h',t.h),'mm'),
+      H('p',{class:'muted'},t.photo?'写真からの目測です。':'仮の寸法です。測った値に直してください。'),
+      ...(inside(s,t.id).length?[H('p',{class:'muted'},'入れる物: '+inside(s,t.id).map(q=>q.name).join('、'))]:[]),
+      H('div',{class:'dims'},t.place==='wall'?H('button',{onclick:()=>commit(setPlace(st(),t.id,'off'))},'壁から外す'):H('button',{onclick:()=>hang(t.id)},'壁に掛ける'),
+        t.isNew?H('button',{onclick:()=>{const id=t.id;sel=null;commit(remove(st(),id))}},'一覧から消す'):''));}
+  const list=(id,title,rows)=>$(id).replaceChildren(H('h2',{},title),rows.length?H('ul',{},...rows):H('p',{class:'muted'},'なし'));
+  const small=s.items.filter(q=>q.kind==='small');
+  list('#desk','机',small.filter(q=>q.place==='desk').map(smallRow));
+  list('#drawer','引き出し',small.filter(q=>q.place==='drawer').map(smallRow));
+  list('#held','壁のホルダーに入れる物',small.filter(q=>q.place.startsWith('in:')).map(smallRow));
+  list('#off','壁から外した物',s.items.filter(q=>q.place==='off').map(q=>H('li',{},H('span',{},q.name),H('button',{onclick:()=>hang(q.id)},'壁に掛ける'))));
+}
+$('#now').onclick=()=>{sel=null;commit(build(things,now))};
+$('#plan').onclick=()=>{sel=null;commit(build(things,plan))};
+$('#undo').onclick=()=>go(undo(hist));$('#redo').onclick=()=>go(redo(hist));
+$('#save').onclick=()=>{const u=URL.createObjectURL(new Blob([serialize(st())],{type:'application/json'}));H('a',{href:u,download:'skadis-layout.json'}).click();setTimeout(()=>URL.revokeObjectURL(u),1e3)};
+$('#open').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)load(await f.text())};
+$('#add').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),name=f.get('name').trim(),w=Number(f.get('w')),h=Number(f.get('h'));if(!name)return;
+  const id='u'+Date.now().toString(36);hist=push(hist,{...st(),items:[...st().items,{id,kind:'mount',name,w,h,hy:Math.min(20,h),isNew:true,place:'off',x:0,y:0}]});e.target.reset();hang(id)};
+if(demo==='selected'){sel='nipper';hist=push(hist,patch(st(),'nipper',snap(get('nipper'),get('cells').x,get('cells').y)))}
+if(demo==='empty')hist=history({...st(),items:st().items.map(t=>({...t,place:t.kind==='mount'?'off':'drawer'}))});
+draw();if(demo==='loaderror')load('{}');
+})();</script></body></html>

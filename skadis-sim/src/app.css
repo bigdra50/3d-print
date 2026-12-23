@@ -1,0 +1,24 @@
+:root{--wall:#eceeed;--line:#c3c9c8;--ink:#1c2024;--soft:#59626a;--new:#7cc4d8;--pick:#f2c230;--bad:#d92d20}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wall);color:var(--ink);font:15px/1.5 system-ui,"Hiragino Sans",sans-serif}
+button,select,input{font:inherit;color:inherit}
+button,select,input{min-height:36px;border:1px solid var(--line);border-radius:6px;background:#fff;padding:4px 10px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--ink)}button:disabled{color:#8b9399;cursor:default}
+:focus-visible{outline:3px solid #2b6f86;outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line)}
+h1{font-size:20px;margin:0 auto 0 0}h2{font-size:15px;margin:0 0 6px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;padding:16px 20px;align-items:start}
+#board{display:block;width:100%;max-height:calc(100vh - 128px);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+main>div{position:sticky;top:12px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--soft);margin:8px 0 0}
+.legend i{display:inline-block;width:14px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+aside section{padding:0 0 16px;margin-bottom:16px;border-bottom:1px solid var(--line)}aside section:last-child{border:0}
+ul{list-style:none;margin:0;padding:0}li{display:flex;align-items:center;gap:8px;padding:3px 0}li>span{flex:1;min-width:0}
+li select{width:132px;font-size:13px}li button{font-size:13px}
+.issue{width:100%;text-align:left;border-left:6px solid var(--bad)}
+.muted{color:var(--soft);font-size:13px;margin:4px 0}
+#msg{margin:0;padding:8px 20px;background:#fff3c9}#msg:empty{display:none}
+.dims{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}.dims input{width:76px}
+.item{cursor:grab;touch-action:none}.item:active{cursor:grabbing}.item:focus{outline:none}.item:focus-visible .frame{stroke:#fff;stroke-width:3}
+.name{font-size:13px;fill:#fff;paint-order:stroke;stroke:#1f2225;stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+@media(max-width:860px){main>div{position:static}main{grid-template-columns:minmax(0,1fr);padding:12px}header{padding:10px 12px}h1{width:100%}button,select,input{min-height:44px}.name{font-size:20px}#board{max-height:none}}
