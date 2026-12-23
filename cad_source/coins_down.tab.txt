@@ -1,0 +1,264 @@
+{
+ "title": "コインケース 下",
+ "about": "口が下の版。力は概算",
+ "show": "world",
+ "format": "2.122",
+ "physics": 6,
+ "result": "simulated",
+ "place": "desk",
+ "design": {
+  "fixed": true,
+  "hollow": [
+   "down_100_1",
+   "down_100_2",
+   "down_500_1",
+   "down_500_2",
+   "down_100",
+   "down_500"
+  ],
+  "flexible": [
+   "down_100_2",
+   "down_500_1",
+   "down_500_2",
+   "down_100",
+   "down_500"
+  ],
+  "bends": [
+   {
+    "part": "down_100_1",
+    "from": [
+     -30,
+     -30,
+     -1
+    ],
+    "to": [
+     30,
+     9,
+     20
+    ]
+   }
+  ]
+ },
+ "props": {
+  "yen": {
+   "model": "coin",
+   "size": [
+    22.6,
+    22.6,
+    1.7
+   ],
+   "grams": "4.8 g",
+   "copies": [
+    {
+     "at": [
+      155,
+      -592,
+      0
+     ]
+    }
+   ]
+  },
+  "yen100": {
+   "model": "coin",
+   "size": [
+    22.6,
+    22.6,
+    1.7
+   ],
+   "grams": "4.8 g",
+   "copies": [
+    {
+     "at": [
+      "down_100_2",
+      0,
+      0,
+      "down_100_2.base + 0 * down_100_2.coin_t + 0.08"
+     ],
+     "fixed": true
+    },
+    {
+     "at": [
+      "down_100_2",
+      0,
+      0,
+      "down_100_2.base + 1 * down_100_2.coin_t + 0.08"
+     ],
+     "fixed": true
+    },
+    {
+     "at": [
+      "down_100",
+      0,
+      0,
+      "down_100.base + 0 * down_100.coin_t + 0.08"
+     ],
+     "fixed": true
+    },
+    {
+     "at": [
+      "down_100",
+      0,
+      0,
+      "down_100.base + 1 * down_100.coin_t + 0.08"
+     ],
+     "fixed": true
+    },
+    {
+     "at": [
+      "down_100",
+      0,
+      0,
+      "down_100.base + 2 * down_100.coin_t + 0.08"
+     ],
+     "fixed": true
+    },
+    {
+     "at": [
+      "down_100",
+      0,
+      0,
+      "down_100.base + 3 * down_100.coin_t + 0.08"
+     ],
+     "fixed": true
+    },
+    {
+     "at": [
+      "down_100",
+      0,
+      0,
+      "down_100.base + 4 * down_100.coin_t + 0.08"
+     ],
+     "fixed": true
+    }
+   ]
+  },
+  "yen500": {
+   "model": "coin",
+   "size": [
+    26.5,
+    26.5,
+    1.8
+   ],
+   "grams": "7.1 g",
+   "copies": [
+    {
+     "at": [
+      "down_500_1",
+      0,
+      0,
+      "down_500_1.base + 0 * down_500_1.coin_t + 0.08"
+     ],
+     "fixed": true
+    },
+    {
+     "at": [
+      "down_500_2",
+      0,
+      0,
+      "down_500_2.base + 0 * down_500_2.coin_t + 0.08"
+     ],
+     "fixed": true
+    },
+    {
+     "at": [
+      "down_500_2",
+      0,
+      0,
+      "down_500_2.base + 1 * down_500_2.coin_t + 0.08"
+     ],
+     "fixed": true
+    },
+    {
+     "at": [
+      "down_500",
+      0,
+      0,
+      "down_500.base + 0 * down_500.coin_t + 0.08"
+     ],
+     "fixed": true
+    },
+    {
+     "at": [
+      "down_500",
+      0,
+      0,
+      "down_500.base + 1 * down_500.coin_t + 0.08"
+     ],
+     "fixed": true
+    },
+    {
+     "at": [
+      "down_500",
+      0,
+      0,
+      "down_500.base + 2 * down_500.coin_t + 0.08"
+     ],
+     "fixed": true
+    }
+   ]
+  }
+ },
+ "scenes": [
+  {
+   "title": "下から押し込む",
+   "seconds": 9,
+   "camera": {
+    "from": [
+     -20,
+     40
+    ],
+    "at": [
+     170,
+     -565,
+     6
+    ],
+    "span": 110
+   },
+   "steps": [
+    {
+     "t": 0.6,
+     "for": 1.2,
+     "carry": "yen",
+     "to": [
+      155,
+      -588,
+      1.85
+     ],
+     "lift": 4,
+     "hold": 0.4,
+     "hand": false,
+     "button": "押し込む"
+    },
+    {
+     "t": 2,
+     "for": 1.5,
+     "carry": "yen",
+     "to": [
+      155,
+      -560,
+      1.85
+     ],
+     "lift": 0,
+     "hand": false,
+     "button": "押し込む"
+    },
+    {
+     "t": 5,
+     "for": 1.5,
+     "carry": "yen",
+     "to": [
+      155,
+      -588,
+      1.85
+     ],
+     "lift": 0,
+     "hand": false,
+     "button": "すべらせて出す"
+    }
+   ],
+   "expect": [
+    "yen on the desk"
+   ]
+  }
+ ]
+}

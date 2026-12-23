@@ -1,0 +1,27 @@
+partdown 2
+part "月齢キーホルダー 月の円盤" {
+  use back = part("moon_back.part")
+  material "PLA"
+  color "#1f2a50"
+  made by print(walls: 3, infill: 100, supports: false)
+  or made by print(process: "SLS"), material "PA12"
+
+  let r = back.disc_r
+  let root = back.root_r
+  let valley = formula(is: turn(spin(polygon([[root, 0], [r + 0.6, 1.4], [r + 0.6, -1.4]]), count: back.days), back.click_a))
+  // 向き0で月が左の陰にかくれる(新月)。もう1つの月は反対側
+  sketch plan on xy {
+    moon = circle(r: back.moon_r, center: [-back.moon_at, 0])
+    star = circle(d: 1.5)
+    dot = circle(d: 1.1)
+    stars = repeat(star, at: [[1.5, 11.5], [-5.2, 14.2], [6.8, 8.8], [-1, 6.6], [-2.2, -12], [5.6, -14.4], [-6.6, -8.6], [1.6, -7.4]])
+    dots = repeat(dot, at: [[-3.6, 9.6], [4, 14.8], [8.8, 12.6], [-8.8, 12.2], [2.8, 6.2], [2.6, -11], [-6.2, -13.8], [8.4, -11], [-2.6, -6]])
+    outline = circle(r: r) - valley() - circle(r: back.pin_r + 0.3) - moon - mirror(moon, across: y) - stars - dots
+  }
+  disc = extrude(plan, back.disc_t)
+  // 1層目の広がりで歯がばねに引っ掛からないようにする
+  sketch foot_plan on xy(0.4) { around = circle(r: r + 3) - offset(circle(r: r) - valley(), -0.25) }
+  foot_rim = cut(foot_plan, depth: 1)
+  frame bore = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

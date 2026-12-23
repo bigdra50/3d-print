@@ -1,0 +1,41 @@
+{
+ "title": "横の輪を引く 10kg",
+ "format": "2.122",
+ "target": 2,
+ "body": "clip_500_1",
+ "dependsOn": [],
+ "partMaterial": "PLA Matte",
+ "partMade": {
+  "formedBy": "",
+  "others": "d1uu1b9l2166136261:028nn,0xvb3,10ck4,13gpb,1qoww,21yqi,2ww69,4obk1,5at6z,6ok0z,6tgdc,8hs7f,8oj02,9bamy,9wtg7,b7kcc,bn789,bsh87,dak1q,djnwv,e0qky,e9gwa,eluox,eyfl8,f157v,f7t7e,gh2h8,i36ea,iqluf,jlkgo,jwepo,kqco4,mwg3y,n4hd9,n9jko,nctej,ntgom,ntj85,oejej,okocl,ondys,qd20u,qnl52,rvqn1,s0qtc,salhl,scfvl,snmrr,sxw6u,t0nu6,t10u1,tbj4d,tq5sa,vebg5,w4lto,x6e10,ycls1,yuvtt,z9jba",
+  "ranOn": "d1uu1b9l2166136261z 2811485062 2170871183 [0,0,1] 3969405572 3"
+ },
+ "partBox": [
+  [-17.86,-15.85,0],
+  [6.14,36.45,8]
+ ],
+ "partUp": [0,0,1],
+ "down": [0,-1,0],
+ "seconds": 0,
+ "clamps": [
+  {
+   "name": "手で持つ所",
+   "faces": [
+    "body convex [0,0,1] from [-17.86,-9.27,0.3] to [5.39,19.19,8] 0t7z-16rl-40-74ee-tfn7-@f9ja"
+   ],
+   "between": {
+    "y": [2,11]
+   }
+  }
+ ],
+ "forces": [
+  {
+   "name": "リング",
+   "faces": [
+    "loop hole [0,0,1] from [-5.49,26.75,0.6] to [-0.5,31.75,4.4] 0t7z-lpm3-239-@grdu"
+   ],
+   "spot": [-3,31.75,2.5],
+   "newtons": [0,100,0]
+  }
+ ]
+}

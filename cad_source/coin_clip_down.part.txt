@@ -1,0 +1,79 @@
+partdown 2
+part "コインクリップ 下向き" {
+  material "PLA Matte"
+  color "#46484b"
+  made by print(walls: 4, infill: 100, supports: false)
+  or made by print(process: "SLS"), material "PA12"
+
+  param kind: count = 4 in 0..5 "硬貨 0:1円 1:5円 2:10円 3:50円 4:100円 5:500円"
+  // why: 6枚以上では、1枚だけ残ったとき硬貨が傾いて口から抜ける
+  param coins: count = 1 in 1..5 "入れる枚数"
+  param grip: length = 1.2 in 1..2.2 "押し込むときに開く量"
+  param arm: length = 1.2 in 1.2..2.4 "しなる腕の先の厚さ"
+  param play: length = 0.2 in 0.1..0.5 "硬貨とのすき間(片側)"
+  param root: length = 4.6 in 3..6.5 "輪の付け根の厚さ"
+  param eye: length = 4 in 3.3..5 "輪の穴のまわりの肉"
+  // 日本の硬貨の直径と厚さ
+  let coin_d = [20, 22, 23.5, 21, 22.6, 26.5][kind]
+  let coin_t = [1.5, 1.5, 1.5, 1.7, 1.7, 1.8][kind]
+  let cr = coin_d / 2
+  let bore = cr + play
+  // 硬貨の面を押さえるふち。上側は45度の斜面で、サポートなしで刷る
+  // why: 腕が開いて硬貨が片側へ寄っても、面がふちから落ちない幅にする
+  let lip = grip + 2 * play + 0.9
+  let base = 1.6
+  let stack = base + coins * coin_t + 0.4
+  // why: 1枚用は薄く、表裏へ曲げる力に弱いので、高さの下限を決める
+  let high = max(stack + lip + 0.8, 0.67 * bore, 7.4)
+
+  // 口の両わきの丸い玉。硬貨の直径より grip だけ狭い
+  let bead = 1.5
+  let a = asin((cr - grip / 2 + bead) / (cr + bead))
+  let pt = formula(q, b, is: [q * cos(b), q * sin(b)])
+  let sector = formula(q0, q1, b0, b1, is: path(pt(q0, b0), line(pt(q1, b0)), arc(pt(q1, b1), center: [0, 0], way: ccw), line(pt(q0, b1)), arc(pt(q0, b0), center: [0, 0], way: cw)))
+  let ring_at = bore + root + [8.6, 9.8, 8.6, 9.8, 8.6, 9.8][kind]
+
+  // 口は真下、輪は真上。左右の腕が同じだけ開く
+  let down_a = 270 deg - a
+  let up_a = a - 90 deg
+  sketch plan on xy {
+    arms = (circle(r: bore + arm) - circle(r: bore)) & sector(1, bore + 9, up_a, down_a)
+    // 付け根を厚くし、腕の先へ向かって細くする
+    brace = (circle(r: bore + arm, center: [0, root - arm]) - circle(r: bore)) & sector(1, bore + 9, up_a, down_a)
+    top_lip = path(pt(bore - lip, 70 deg), line(pt(bore + 0.5, 54 deg)), arc(pt(bore + 0.5, 126 deg), center: [0, 0], way: ccw), line(pt(bore - lip, 110 deg)), arc(pt(bore - lip, 70 deg), center: [0, 0], way: cw))
+    // ふちの終わりを斜めにして、腕の根元に力が集まる角を作らない
+    right_lip = path(pt(bore - lip, up_a), line(pt(bore + 0.5, up_a)), arc(pt(bore + 0.5, up_a + 40 deg), center: [0, 0], way: ccw), line(pt(bore - lip, up_a + 16 deg)), arc(pt(bore - lip, up_a), center: [0, 0], way: cw))
+    left_lip = path(pt(bore - lip, down_a), line(pt(bore + 0.5, down_a)), arc(pt(bore + 0.5, down_a - 40 deg), center: [0, 0], way: cw), line(pt(bore - lip, down_a - 16 deg)), arc(pt(bore - lip, down_a), center: [0, 0], way: ccw))
+    outline = round(arms + brace + top_lip + right_lip + left_lip, 0.55)
+  }
+  body = extrude(plan, high)
+  foot_rim = chamfer(edges(body.bottom, body.sides), 0.3)
+  sketch room_plan on xz { room = polygon([[0, base], [bore - 0.3, base], [bore, base + 0.3], [bore, stack], [bore - lip, stack + lip], [0, stack + lip]]) }
+  room = cut(room_plan, axis: y)
+  sketch bead_plan on xy { beads = circle(r: bead, center: pt(cr + bead, up_a)) + circle(r: bead, center: pt(cr + bead, down_a)) }
+  beads = extrude(bead_plan, high)
+
+  // 二重リングを通す輪と、硬貨の額面
+  let loop_h = min(high, 5)
+  // 「5」の線は細いので、文字を大きくして 0.8 mm 以上にする
+  let text_h = [4.2, 5.4, 4.2, 5.4, 4.2, 5.4][kind]
+  // 穴のまわりの肉。二重リングが引く向きと、こする所を太くする
+  let loop_w = max(5 + 2 * eye, [0, 0, 0, 0, 0, 14.4][kind])
+  let label = bore + root + 0.9
+  sketch loop_plan on xy {
+    neck = circle(r: bore + 2.4) & sector(5, bore + 9, 40 deg, 140 deg)
+    // why: 輪から左右の肩へ斜めの板を渡し、表裏へ曲げる力を広い幅で受ける
+    web = polygon([[loop_w / 2, ring_at - 2], [-loop_w / 2, ring_at - 2], pt(bore + arm + 0.8, 158 deg), [0, bore - 2], pt(bore + arm + 0.8, 22 deg)])
+    loop = round(slot(from: [0, bore + 4], to: [0, ring_at], width: loop_w) + neck + web, 1.6) - circle(r: bore + 1) - circle(d: 5, center: [0, ring_at])
+  }
+  loop = extrude(loop_plan, loop_h)
+  hole_rim = chamfer(edges(near: [2.5, ring_at, loop_h]), 0.6)
+  hole_foot = chamfer(edges(near: [2.5, ring_at, 0]), 0.6)
+  sketch value_plan on xy(loop_h - 0.01) {
+    value = (text("1", height: text_h, font: bold, at: [(kind - 0) * 200, label], align: center) + text("5", height: text_h, font: bold, at: [(kind - 1) * 200, label], align: center) + text("10", height: text_h, font: bold, at: [(kind - 2) * 200, label], align: center) + text("50", height: text_h, font: bold, at: [(kind - 3) * 200, label], align: center) + text("100", height: text_h, font: bold, at: [(kind - 4) * 200, label], align: center) + text("500", height: text_h, font: bold, at: [(kind - 5) * 200, label], align: center)) & circle(r: 60)
+  }
+  value = extrude(value_plan, 0.61)
+
+  frame here = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

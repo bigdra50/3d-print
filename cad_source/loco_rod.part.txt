@@ -1,0 +1,29 @@
+partdown 2
+part "機関車キーホルダー ロッド" {
+  use wheel = part("loco_wheel.part")
+  use body = part("loco_body.part")
+  material "PLA"
+  color "#d9b44a"
+  made by print(walls: 3, infill: 100, supports: false)
+  or made by print(process: "SLS"), material "PA12"
+
+  param play: length = 0 in -0.1..0.2 "頭が通る溝のゆとり(片側)"
+  let p = body.pitch
+  let hole_r = wheel.pin_r + 0.27
+  sketch plan on xy {
+    bar = rect(2 * p, 3.6)
+    eye = slot(from: [-1.4, 0], to: [1.4, 0], width: 2 * hole_r + 2.5)
+    eyes = repeat(eye, at: [[-p, 0], [0, 0], [p, 0]])
+    // why: ピンの頭がちょうどすれる幅にして、向きがそろっても押さないと外れないようにする
+    key = circle(r: hole_r) + rect(wheel.head_half + 0.25, wheel.head_w + 2 * play, center: [(wheel.head_half + 0.25) / 2, 0], corner: 0.2)
+    keys = repeat(key, at: [[-p, 0], [p, 0]])
+    middle_key = mirror(key, across: y)
+    outline = bar + eyes - keys - middle_key
+  }
+  rod = extrude(plan, wheel.rod_t)
+  bed_edge = chamfer(edges(rod.bottom), 0.3)
+  sketch groove_plan on rod.top { grooves = repeat(slot(from: [4.6, 0], to: [p - 4.6, 0], width: 1.2), at: [[-p, 0], [0, 0]]) }
+  grooves = cut(groove_plan, depth: 0.6)
+  frame eye_a = place(origin: [-p, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

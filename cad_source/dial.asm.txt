@@ -1,0 +1,7 @@
+partdown 2
+assembly "折りたたみ日時計" {
+  use plate = part("dial_plate.part")
+  use leaf = part("dial_leaf.part")
+  // why: 組んだまま刷るので、閉じた姿勢 0 のままにする
+  joint rise = revolute(plate.pivot, leaf.axle, same_way: true, limit: 0..90 deg, at: 0 deg)
+}

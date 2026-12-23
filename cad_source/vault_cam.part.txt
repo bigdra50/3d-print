@@ -1,0 +1,43 @@
+partdown 2
+part "金庫キーホルダー ハンドル" {
+  use body = part("vault_body.part")
+  use door = part("vault_door.part")
+  use bolt = part("vault_bolt.part")
+  material "PLA"
+  color "#b3392f"
+  made by print(walls: 4, infill: 60, supports: false)
+  or made by print(process: "SLS"), material "PA12"
+
+  param spring: length = 1.3 in 1..1.6 "カチッと鳴るばねの厚さ"
+  let t = door.cam_t
+  let r = door.wall_r - 0.5
+  let slot_w = 2 * bolt.pin_r + 0.6
+  let out_r = bolt.pin_at
+  let in_r = bolt.pin_at - body.travel
+  let sweep = door.sweep
+  let slit = 0.9
+  let click_a = door.click_a
+
+  sketch plan on xy {
+    disc = circle(r: r)
+    // 渦巻きの溝。回すとピンが内へ動き、かんぬきが引っ込む
+    ways = spin(stroke(plot(k, from: 0, to: 1, count: 9, at: [(out_r + (in_r - out_r) * k) * cos(-sweep * k), (out_r + (in_r - out_r) * k) * sin(-sweep * k)]), width: slot_w) + circle(d: slot_w, center: [out_r, 0]) + circle(d: slot_w, center: [in_r * cos(sweep), -in_r * sin(sweep)]), count: 4)
+    // ふちのばね。先の山が扉の谷に落ちる
+    cutout = path([(r - spring - slit) * cos(click_a - 5 deg), (r - spring - slit) * sin(click_a - 5 deg)], line([(r + 1) * cos(click_a - 8 deg), (r + 1) * sin(click_a - 8 deg)]), line([(r + 1) * cos(click_a - 5 deg), (r + 1) * sin(click_a - 5 deg)]), line([(r - spring) * cos(click_a - 4.5 deg), (r - spring) * sin(click_a - 4.5 deg)]), arc([(r - spring) * cos(click_a + 49 deg), (r - spring) * sin(click_a + 49 deg)], center: [0, 0], way: ccw), line([(r - spring - slit) * cos(click_a + 49 deg), (r - spring - slit) * sin(click_a + 49 deg)]), arc([(r - spring - slit) * cos(click_a - 5 deg), (r - spring - slit) * sin(click_a - 5 deg)], center: [0, 0], way: cw))
+    bump = turn(polygon([[r - 0.3, -1.45], [door.wall_r + 0.6, -0.12], [door.wall_r + 0.6, 0.12], [r - 0.3, 1.45]]), click_a)
+    outline = disc - ways - spin(cutout, count: 2) + spin(bump, count: 2) - circle(r: door.post_r + 0.4)
+  }
+  disc = extrude(plan, t)
+  // 4本の腕と握り
+  sketch arms_plan on xy(t - 0.01) {
+    hub = circle(r: 6)
+    arm = turn(slot(from: [4, 0], to: [12, 0], width: 3), 20 deg)
+    outline = hub + spin(arm, count: 4) - circle(r: door.post_r + 0.4)
+  }
+  arms = extrude(arms_plan, door.hub_t + 0.01)
+  sketch knob_plan on xy(t - 0.01) { knobs = spin(circle(r: 2.6, center: [12 * cos(20 deg), 12 * sin(20 deg)]), count: 4) }
+  knobs = extrude(knob_plan, 5.6)
+  soft_knobs = chamfer(edges(knobs.end), 0.6)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

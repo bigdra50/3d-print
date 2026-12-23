@@ -1,0 +1,18 @@
+partdown 2
+part "金庫キーホルダー 留め輪" {
+  use door = part("vault_door.part")
+  material "PLA"
+  color "#e0b93f"
+  made by print(walls: 4, infill: 100, supports: false)
+  or made by print(process: "SLS"), material "PA12"
+  param bite: length = 0.2 in 0.1..0.35 "軸をはさむ強さ(片側)"
+  let r = door.neck_r + 0.12
+  sketch plan on xy {
+    ring = circle(r: r + 1.5) + slot(from: [0, 3], to: [0, 5.2], width: 3.4)
+    mouth = polygon([[-door.neck_r + bite, 0], [-door.neck_r + bite, -3], [-door.neck_r - 0.9, -4.4], [door.neck_r + 0.9, -4.4], [door.neck_r - bite, -3], [door.neck_r - bite, 0]])
+    outline = ring - circle(r: r) - mouth
+  }
+  clip = extrude(plan, door.clip_t)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

@@ -1,0 +1,43 @@
+{
+ "title": "下の輪を引く 10kg",
+ "format": "2.122",
+ "target": 2,
+ "body": "down_100_1",
+ "dependsOn": [],
+ "partMaterial": "PLA Matte",
+ "partMade": {
+  "formedBy": "",
+  "others": "d1uu1b9l2166136261:028nn,0xvb3,10ck4,13gpb,1qoww,21yqi,2ww69,4obk1,5at6z,6ok0z,6tgdc,8hs7f,8oj02,9bamy,9wtg7,b7kcc,bn789,bsh87,dak1q,djnwv,e0qky,e9gwa,eluox,eyfl8,f157v,f7t7e,gh2h8,i36ea,iqluf,jlkgo,jwepo,kqco4,mwg3y,n4hd9,n9jko,nctej,ntgom,ntj85,oejej,okocl,ondys,qd20u,qnl52,rvqn1,s0qtc,salhl,scfvl,snmrr,sxw6u,t0nu6,t10u1,tbj4d,tq5sa,vebg5,w4lto,x6e10,ycls1,yuvtt,z9jba",
+  "ranOn": "d1uu1b9l2166136261z 2765081075 2170871183 [0,0,1] 410726984 5"
+ },
+ "partBox": [
+  [-13.7,-5.37,0],
+  [13.7,31.2,7.71]
+ ],
+ "partUp": [0,0,1],
+ "down": [0,-1,0],
+ "seconds": 0,
+ "clamps": [
+  {
+   "name": "手で持つ所",
+   "faces": [
+    "body convex [0,0,1] from [-12.7,1.77,0.3] to [12.7,16.1,7.71] 0t7z-kw4q-54-bz6r-0oko-@f9ja",
+    "body convex [0,0,1] from [-12.7,-2.4,0.3] to [-12.47,1.63,7.71] 0t7z-273y-100-ikns-ab91-@09j2",
+    "body convex [0,0,1] from [12.47,-2.4,0.3] to [12.7,1.63,7.71] 0t7z-u2qr-100-wad5-8sne-@09j2"
+   ],
+   "between": {
+    "y": [-2.4,6]
+   }
+  }
+ ],
+ "forces": [
+  {
+   "name": "リング",
+   "faces": [
+    "loop hole [0,0,1] from [-2.49,22.2,0.6] to [2.5,27.2,4.4] 0t7z-lpm3-239-@grdu"
+   ],
+   "spot": [0,27.2,2.5],
+   "newtons": [0,100,0]
+  }
+ ]
+}

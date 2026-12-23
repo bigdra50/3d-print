@@ -1,0 +1,56 @@
+partdown 2
+part "機関車キーホルダー 車体" {
+  material "PLA"
+  color "#23272e"
+  made by print(walls: 3, infill: 30, in_place: true, supports: false)
+  or made by print(process: "SLS", in_place: true), material "PA12"
+
+  param gap: length = 0.5 in 0.4..0.7 "車輪とのすき間(半径)"
+  let thick = 5
+  // 車輪。ふちの山が車体の溝にはまり、組んだまま刷っても抜けない
+  let wheel_r = 6.8
+  let ridge = 1.2
+  let rim_r = wheel_r + ridge
+  let pitch = 18.8
+  let throw = 4.2
+  let axles = [[-pitch, 0], [0, 0], [pitch, 0]]
+  let rail = -6.2
+
+  sketch plan on xy {
+    under = polygon([[-28.6, rail], [28.6, rail], [28.6, 10], [-28.6, 10]], corner: [2, 0.3, 0.3, 0.3])
+    guard = polygon([[27, rail], [34, rail], [28.6, 2.5], [27, 2.5]])
+    boiler = rect(42, 12, center: [7.8, 13.5], corner: [0.3, 5, 5, 0.3])
+    cab = rect(16, 18, center: [-20.6, 16.5])
+    roof = rect(21, 2.8, center: [-20.8, 26.4], corner: 1.2)
+    dome = slot(from: [2, 17], to: [2, 21.2], width: 6)
+    whistle = rect(3, 4, center: [-7.5, 20.5], corner: 0.8)
+    stack = polygon([[17.6, 18], [23.4, 18], [22.8, 24.6], [24.4, 27.2], [16.6, 27.2], [18.2, 24.6]])
+    smoke = circle(r: 4, center: [18.6, 29.6]) + circle(r: 4.4, center: [13, 32]) + circle(r: 5.6, center: [6, 33.4]) + circle(r: 3, center: [16.4, 32.6])
+    window = rect(8, 7, center: [-20.6, 18.6], corner: 1)
+    ring = circle(d: 5, center: [6, 33.4])
+    outline = under + guard + boiler + cab + roof + dome + whistle + stack + smoke - window - ring
+  }
+  body = extrude(plan, thick)
+  // why: 1層目が広がっても車輪とくっつかないよう、下の口を広げる
+  let seat = formula(x, is: polygon([[x, -1], [x + wheel_r + gap + 0.5, -1], [x + wheel_r + gap + 0.4, 0], [x + wheel_r + gap, 0.4], [x + wheel_r + gap, 1.1], [x + rim_r + gap, 1.1 + ridge], [x + rim_r + gap, thick - 1.1 - ridge], [x + wheel_r + gap, thick - 1.1], [x + wheel_r + gap, thick + 1], [x, thick + 1]]))
+  sketch seat_a_plan on xz { seat_a = seat(-pitch) }
+  seat_a = cut(seat_a_plan, axis: y, at: -pitch)
+  sketch seat_b_plan on xz { seat_b = seat(0) }
+  seat_b = cut(seat_b_plan, axis: y)
+  sketch seat_c_plan on xz { seat_c = seat(pitch) }
+  seat_c = cut(seat_c_plan, axis: y, at: pitch)
+
+  sketch lines_plan on body.top {
+    board = rect(39.4, 0.8, center: [7.3, 9.2])
+    bands = repeat(rect(0.8, 9.5, center: [0, 13.95]), at: [[-5, 0], [9.4, 0], [16.4, 0]])
+    lamp = circle(r: 1.7, center: [24.6, 14.2])
+    trim = rect(12.4, 11.4, center: [-20.6, 18.6], corner: 2) - rect(11, 10, center: [-20.6, 18.6], corner: 1.4)
+  }
+  lines = cut(lines_plan, depth: 0.6)
+
+  frame here = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame axle_a = place(origin: [-pitch, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame axle_b = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame axle_c = place(origin: [pitch, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

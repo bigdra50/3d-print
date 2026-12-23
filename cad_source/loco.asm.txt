@@ -1,0 +1,13 @@
+partdown 2
+assembly "機関車の動輪" {
+  use body = part("loco_body.part")
+  use wheel_a = part("loco_wheel.part")
+  use wheel_b = part("loco_wheel.part", way: -1)
+  use wheel_c = part("loco_wheel.part")
+  use rod = part("loco_rod.part")
+  // クランクが0度のとき、3つの頭がロッドの穴とそろって抜き差しできる
+  joint roll = revolute(body.axle_a, wheel_a.bore, same_way: true, limit: 0..720 deg, at: 30 deg)
+  joint roll_b = revolute(body.axle_b, wheel_b.bore, same_way: true, follows: roll, ratio: 1, at: 30 deg)
+  joint roll_c = revolute(body.axle_c, wheel_c.bore, same_way: true, follows: roll, ratio: 1, at: 30 deg)
+  joint rod_level = revolute(wheel_a.crank, rod.eye_a, same_way: true, follows: roll, ratio: -1, at: -30 deg)
+}

@@ -1,0 +1,36 @@
+partdown 2
+part "日時計キーホルダー 影の板" {
+  use plate = part("dial_plate.part")
+  material "PLA"
+  color "#c8553d"
+  made by print(walls: 3, infill: 30, in_place: true, supports: false)
+  or made by print(process: "SLS", in_place: true), material "PA12"
+
+  let r = plate.r
+  let t = plate.thick
+  let south = plate.south
+  let base = plate.base
+  let tall = plate.tall
+  // 斜めの縁が地軸と平行になり、影を落とす
+  sketch plan on xy {
+    face = polygon([[0, 0], [r, 0], [r + tall, base], [0, base]])
+    moon_hole = circle(r: 3.3, center: [r + tall * 0.42, base * 0.72]) - circle(r: 2.9, center: [r + tall * 0.42 + 1.8, base * 0.72 + 1])
+    outline = face - moon_hole
+  }
+  leaf = extrude(plan, t)
+  // 根元の丸い背
+  sketch back_plan on xz(-south) { back = circle(r: r, center: [0, r]) }
+  back = extrude(back_plan, base - south, down: true)
+  // 山の付いた背。立てた向きでばねに平らに当たる
+  sketch cam_plan on xz(-2) { cam = polygon([[0, r], [-r, r], [-r, r + 1.96], [-1.56, r + 2.5], [2.6, r + 2.5], [3.2, r + 1.9], [3.2, r]]) }
+  cam = extrude(cam_plan, 11, down: true)
+  // 両端の円すいの軸
+  sketch pin_plan on xy(r) {
+    south_pin = polygon([[0, south + 0.5], [2, south + 0.5], [2, south], [0.6, south - 1.6], [0, south - 1.6]])
+    north_pin = polygon([[0, base - 0.5], [2, base - 0.5], [2, base], [0.6, base + 1.6], [0, base + 1.6]])
+    outline = south_pin + north_pin
+  }
+  pins = revolve(pin_plan, axis: y)
+  frame axle = place(origin: [0, 0, r], z: [0, -1, 0], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

@@ -1,0 +1,81 @@
+partdown 2
+part "月齢キーホルダー 背面" {
+  material "PLA"
+  color "#f2d16b"
+  // 月と星は、円盤の穴から見えるこの面の色になる
+  made by print(walls: 3, infill: 30, supports: false)
+  or made by print(process: "SLS"), material "PA12"
+
+  param spring: length = 1.2 in 1..1.6 "カチッと鳴るばねの厚さ"
+  // 円盤。月2つで59日、1目盛りが1日
+  let days = 59
+  let disc_r = 19.2
+  let disc_t = 2
+  let root_r = disc_r - 0.8
+  let pin_r = 2
+  let gap = 0.3
+  let base_t = 1.6
+  let high = base_t + disc_t + 2 * gap
+  let case_r = 23.4
+  let inner_r = 19.7
+  // 月の中心の回転半径と月の半径
+  let moon_at = 10.4
+  let moon_r = 6.2
+  // why: この大きさの丸い陰で隠すと、7日目に半月、1日半で細い月が出る
+  let hump_r = 2 * moon_at * sin(22.5 deg)
+  // ばねの山の向き。円盤の谷もここに合わせる
+  let click_a = 203 deg
+  let ring_y = case_r + 3.6
+  // 前の板の爪の向き。はめて20度回すと留まる
+  let lugs = [30 deg, 125 deg, 322 deg]
+  let outer = formula(is: circle(r: case_r) + slot(from: [0, 15], to: [0, ring_y], width: 10.6) - circle(r: 10, center: [0, -27.4]))
+  // 角度 a から b までの扇形の帯
+  let band = formula(r1, r2, a, b, is: path([r1 * cos(a), r1 * sin(a)], line([r2 * cos(a), r2 * sin(a)]), arc([r2 * cos(b), r2 * sin(b)], center: [0, 0], way: ccw), line([r1 * cos(b), r1 * sin(b)]), arc([r1 * cos(a), r1 * sin(a)], center: [0, 0], way: cw)))
+
+  sketch plan on xy { outline = outer() }
+  case = extrude(plan, high)
+  sketch room_plan on xy(high) { room = circle(r: inner_r) }
+  room = cut(room_plan, depth: high - base_t)
+  sketch pin_plan on xy(base_t - 0.2) { pin = circle(r: pin_r) }
+  pin = extrude(pin_plan, disc_t + gap + 0.3)
+
+  // 縁に切り込んだばね。下の端だけ離れていて、先の山が円盤の谷に落ちる
+  let arm_r = 20
+  sketch slit_plan on xy {
+    outside_slit = band(arm_r + spring, arm_r + spring + 0.9, 165 deg, 209.5 deg)
+    inside_slit = band(18.9, arm_r, 165 deg, 209.5 deg)
+    end_slit = band(18.9, arm_r + spring + 0.9, 207 deg, 209.5 deg)
+    bump_room = band(17.7, 19.2, 198 deg, 208 deg)
+    outline = outside_slit + inside_slit + end_slit + bump_room
+  }
+  slits = cut(slit_plan)
+  sketch bump_plan on xy {
+    bump = turn(polygon([[root_r + 0.15, -0.1], [arm_r + 0.4, -1.95], [arm_r + 0.4, 1.95], [root_r + 0.15, 0.1]]), click_a)
+  }
+  bump = extrude(bump_plan, high)
+  // ばねの上の面を前の板から離す
+  sketch low_plan on xy(high) { low = band(17.7, arm_r + spring + 0.3, 163 deg, 209 deg) }
+  low = cut(low_plan, depth: gap)
+
+  // 前の板の爪が入る溝。入口から20度回すと、斜めのひさしの下に入る
+  sketch in_a_plan on place(origin: [0, 0, 0], z: [sin(lugs[0] + 30 deg), -cos(lugs[0] + 30 deg), 0], x: [cos(lugs[0] + 30 deg), sin(lugs[0] + 30 deg), 0]) { way_in = polygon([[inner_r - 0.3, 1.1], [22.2, 1.1], [22.2, high + 1], [inner_r - 0.3, high + 1]]) }
+  in_a = cut(in_a_plan, axis: y, angle: 20 deg)
+  sketch lock_a_plan on place(origin: [0, 0, 0], z: [sin(lugs[0] + 12 deg), -cos(lugs[0] + 12 deg), 0], x: [cos(lugs[0] + 12 deg), sin(lugs[0] + 12 deg), 0]) { under = polygon([[inner_r - 0.3, 1.1], [22.2, 1.1], [22.2, 2.45], [21.2, 3.45], [21.2, high + 1], [inner_r - 0.3, high + 1]]) }
+  lock_a = cut(lock_a_plan, axis: y, angle: 21 deg)
+  sketch in_b_plan on place(origin: [0, 0, 0], z: [sin(lugs[1] + 30 deg), -cos(lugs[1] + 30 deg), 0], x: [cos(lugs[1] + 30 deg), sin(lugs[1] + 30 deg), 0]) { way_in = polygon([[inner_r - 0.3, 1.1], [22.2, 1.1], [22.2, high + 1], [inner_r - 0.3, high + 1]]) }
+  in_b = cut(in_b_plan, axis: y, angle: 20 deg)
+  sketch lock_b_plan on place(origin: [0, 0, 0], z: [sin(lugs[1] + 12 deg), -cos(lugs[1] + 12 deg), 0], x: [cos(lugs[1] + 12 deg), sin(lugs[1] + 12 deg), 0]) { under = polygon([[inner_r - 0.3, 1.1], [22.2, 1.1], [22.2, 2.45], [21.2, 3.45], [21.2, high + 1], [inner_r - 0.3, high + 1]]) }
+  lock_b = cut(lock_b_plan, axis: y, angle: 21 deg)
+  sketch in_c_plan on place(origin: [0, 0, 0], z: [sin(lugs[2] + 30 deg), -cos(lugs[2] + 30 deg), 0], x: [cos(lugs[2] + 30 deg), sin(lugs[2] + 30 deg), 0]) { way_in = polygon([[inner_r - 0.3, 1.1], [22.2, 1.1], [22.2, high + 1], [inner_r - 0.3, high + 1]]) }
+  in_c = cut(in_c_plan, axis: y, angle: 20 deg)
+  sketch lock_c_plan on place(origin: [0, 0, 0], z: [sin(lugs[2] + 12 deg), -cos(lugs[2] + 12 deg), 0], x: [cos(lugs[2] + 12 deg), sin(lugs[2] + 12 deg), 0]) { under = polygon([[inner_r - 0.3, 1.1], [22.2, 1.1], [22.2, 2.45], [21.2, 3.45], [21.2, high + 1], [inner_r - 0.3, high + 1]]) }
+  lock_c = cut(lock_c_plan, axis: y, angle: 21 deg)
+
+  sketch hole_plan on xy { ring = circle(d: 5, center: [0, ring_y]) }
+  ring_hole = cut(hole_plan)
+
+  frame here = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame disc_seat = place(origin: [0, 0, base_t + gap], z: [0, 0, 1], x: [1, 0, 0])
+  frame front_seat = place(origin: [0, 0, high], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

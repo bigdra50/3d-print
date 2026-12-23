@@ -1,0 +1,97 @@
+partdown 2
+part "日時計キーホルダー 盤" {
+  material "PLA"
+  color "#e9e2d0"
+  made by print(walls: 3, infill: 30, in_place: true, supports: false)
+  or made by print(process: "SLS", in_place: true), material "PA12"
+
+  param lat: angle = 35 in 26..43 "使う場所の北緯"
+  param spring: length = 1 in 0.8..1.4 "影の板を立てて止めるばねの厚さ"
+  let thick = 4.4
+  let axis_z = thick / 2
+  let r = axis_z
+  // 影の板の根元の長さと、板の高さ
+  let base = 24
+  let south = -4
+  let tall = base * tan(lat)
+  let gap = 0.4
+  let half = r + tall + 7.4
+  let north = base + 9.8
+  // 時刻線の角度は atan(sin(緯度) * tan(時角))
+  let h1 = atan(sin(lat) * tan(15 deg))
+  let h2 = atan(sin(lat) * tan(30 deg))
+  let h3 = atan(sin(lat) * tan(45 deg))
+  let h4 = atan(sin(lat) * tan(60 deg))
+  let h5 = atan(sin(lat) * tan(75 deg))
+  let leaf = formula(grow, is: offset(polygon([[-r, south], [r, south], [r, 0], [r + tall, base], [-r, base]]), grow))
+
+  sketch plan on xy {
+    outer = rect(2 * half, north + 10, center: [0, (north - 10) / 2], corner: 7)
+    tab = slot(from: [0, -8], to: [0, -14.6], width: 11)
+    outline = outer + tab
+  }
+  plate = extrude(plan, thick)
+  bed_edge = chamfer(edges(plate.bottom), 0.4)
+  let reach = formula(y, is: sqrt((r + y * tan(lat)) * (r + y * tan(lat)) + r * r) + 0.42)
+  sketch window_plan on xy {
+    // 閉じた板に指を掛けるくぼみ
+    finger = circle(r: 5, center: [r + tall / 2 + 1, base / 2 - 0.5])
+    // 根元の角が回って通る分だけ広げる
+    swing = polygon([[0, -0.6], [3.5, -0.6], [reach(0), 0], [reach(2), 2], [reach(4), 4], [reach(6), 6], [reach(8), 8], [reach(12), 12], [0, 12]])
+    outline = leaf(gap) + finger + swing
+  }
+  window = cut(window_plan)
+  sketch window_foot_plan on xy(0.4) { outline = leaf(0.75) }
+  window_foot = cut(window_foot_plan, depth: 1)
+
+  // 影の板の両端の円すいの軸を受けるくぼみ。すき間は面に直角で約0.35 mm
+  sketch socket_plan on xy(axis_z) {
+    south_socket = polygon([[0, south - gap + 0.1], [2.2, south - gap + 0.1], [2.11, south - gap], [0.75, south - 1.95], [0, south - 1.95]])
+    north_socket = polygon([[0, base + gap - 0.1], [2.2, base + gap - 0.1], [2.11, base + gap], [0.75, base + 1.95], [0, base + 1.95]])
+    outline = south_socket + north_socket
+  }
+  sockets = cut(socket_plan, axis: y)
+
+  // 根元の山が押す細いばね。山を越えると立った向きで止まる
+  sketch slit_plan on xy { slit = slot(from: [-r - gap - spring - 0.4, -3.1], to: [-r - gap - spring - 0.4, 18.6], width: 0.8) }
+  slit = cut(slit_plan)
+  // 90度で止める当て。影の板の西の面が当たる
+  sketch stop_plan on xy(thick - 0.5) { stop = rect(4.2, 3.6, center: [-r - 0.05 - 2.1, 21.8]) }
+  stop = extrude(stop_plan, 3.5)
+
+  // 時刻の線。板の厚さがあるので、午前と午後で中心をずらす
+  let x1 = half - 9
+  let x2 = half - 6.3
+  sketch hours_plan on plate.top {
+    n1 = stroke([[r + 25.6 * tan(h1), 25.6], [r + 28.6 * tan(h1), 28.6]], width: 0.7)
+    n2 = stroke([[r + 25.6 * tan(h2), 25.6], [r + 28.6 * tan(h2), 28.6]], width: 1)
+    n3 = stroke([[r + 25.6 * tan(h3), 25.6], [r + 28.6 * tan(h3), 28.6]], width: 0.7)
+    n4 = stroke([[x1, (x1 - r) / tan(h4)], [x2, (x2 - r) / tan(h4)]], width: 1)
+    n5 = stroke([[x1 - 1, (x1 - 1 - r) / tan(h5)], [x2, (x2 - r) / tan(h5)]], width: 0.7)
+    n6 = stroke([[x1 - 1, 0], [x2, 0]], width: 1)
+    east = n1 + n2 + n3 + n4 + n5 + n6
+    all = east + mirror(east, across: y)
+    noon = rect(4.4, 0.8, center: [0, 27.4])
+    t12 = text("12", height: 3.2, stroke: 0.6, at: [0, 29.4], align: center)
+    t14 = text("14", height: 3.2, stroke: 0.6, at: [r + 31 * tan(h2), 29.4], align: center)
+    t10 = text("10", height: 3.2, stroke: 0.6, at: [-r - 31 * tan(h2), 29.4], align: center)
+    t16 = text("16", height: 3.2, stroke: 0.6, at: [half - 2.9, (half - 2.9 - r) / tan(h4) - 1.6], align: center)
+    t8 = text("8", height: 3.2, stroke: 0.6, at: [-half + 2.9, (half - 2.9 - r) / tan(h4) - 1.6], align: center)
+    t18 = text("18", height: 3.2, stroke: 0.6, at: [half - 2.9, -1.6], align: center)
+    t6 = text("6", height: 3.2, stroke: 0.6, at: [-half + 2.9, -1.6], align: center)
+    // 北を指す矢じり
+    arrow = polygon([[-10.4, 16], [-7.8, 9.6], [-10.4, 11], [-13, 9.6]])
+    letter_n = text("N", height: 4, stroke: 0.7, at: [-10.4, 3.6], align: center)
+  }
+  hours = cut(hours_plan, depth: 0.6)
+
+  sketch hole_plan on xy { ring = circle(d: 5, center: [0, -14.6]) }
+  ring_hole = cut(hole_plan)
+  // 輪の針金が下に入れるよう、外の縁の下をそぐ
+  sketch relief_plan on yz { wedge = polygon([[-20.4, 2.4], [-17.9, -0.1], [-20.4, -0.1]]) }
+  relief = cut(relief_plan)
+
+  frame pivot = place(origin: [0, 0, axis_z], z: [0, -1, 0], x: [1, 0, 0])
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

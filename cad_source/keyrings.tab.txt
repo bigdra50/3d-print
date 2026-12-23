@@ -1,0 +1,235 @@
+{
+ "title": "キーホルダー",
+ "about": "小物5種の仕掛けを動かす",
+ "show": "world",
+ "format": "2.122",
+ "physics": 6,
+ "result": "simulated",
+ "place": "desk",
+ "design": {
+  "fixed": true,
+  "hollow": [
+   "case_body",
+   "pot_body",
+   "pot_lid",
+   "drawer_low.tray",
+   "drawer_high.tray",
+   "stand_base",
+   "hexes",
+   "heart.box",
+   "heart.lid",
+   "cable_dock",
+   "tape_frame",
+   "battery_aa",
+   "battery_aaa",
+   "onepiece.base",
+   "onepiece_test.base",
+   "moon.back",
+   "moon.disc",
+   "moon.front",
+   "stars.case",
+   "stars.disc",
+   "dial.plate",
+   "loco.body",
+   "vault.body",
+   "vault.door",
+   "vault.cam"
+  ],
+  "flexible": [
+   "pot_lid",
+   "onepiece.cover",
+   "onepiece_test.cover",
+   "moon.disc",
+   "stars.disc",
+   "dial.leaf",
+   "vault.cam",
+   "vault.bolts",
+   "vault.clip",
+   "vault.door",
+   "loco.rod"
+  ],
+  "bends": []
+ },
+ "props": {
+  "coin": {
+   "model": "coin",
+   "at": [
+    "vault.body",
+    0,
+    0,
+    1.5
+   ]
+  }
+ },
+ "scenes": [
+  {
+   "title": "5つの仕掛け",
+   "seconds": 22,
+   "camera": {
+    "from": [
+     4,
+     55
+    ],
+    "at": [
+     -75,
+     -425,
+     5
+    ],
+    "span": 420
+   },
+   "steps": [
+    {
+     "t": 0.8,
+     "for": 0.8,
+     "camera": {
+      "from": [
+       8,
+       58
+      ],
+      "at": [
+       -240,
+       -426,
+       3
+      ],
+      "span": 110
+     }
+    },
+    {
+     "t": 1.8,
+     "for": 2.4,
+     "drive": "moon.day",
+     "to": -91.52542372881356,
+     "hand": false,
+     "button": "月を10日進める"
+    },
+    {
+     "t": 4.6,
+     "for": 0.8,
+     "camera": {
+      "from": [
+       8,
+       58
+      ],
+      "at": [
+       -160,
+       -426,
+       3
+      ],
+      "span": 125
+     }
+    },
+    {
+     "t": 5.6,
+     "for": 2.2,
+     "drive": "stars.sky",
+     "to": 150,
+     "hand": false,
+     "button": "6時間後の空にする"
+    },
+    {
+     "t": 8.2,
+     "for": 0.8,
+     "camera": {
+      "from": [
+       30,
+       32
+      ],
+      "at": [
+       -80,
+       -428,
+       8
+      ],
+      "span": 115
+     }
+    },
+    {
+     "t": 9.2,
+     "for": 1.4,
+     "drive": "dial.rise",
+     "to": 90,
+     "hand": false,
+     "button": "影の板を立てる"
+    },
+    {
+     "t": 11,
+     "for": 0.8,
+     "camera": {
+      "from": [
+       -8,
+       52
+      ],
+      "at": [
+       0,
+       -428,
+       4
+      ],
+      "span": 115
+     }
+    },
+    {
+     "t": 12,
+     "for": 2.6,
+     "drive": "loco.roll",
+     "to": 715,
+     "hand": false,
+     "button": "車輪を回す"
+    },
+    {
+     "t": 15,
+     "for": 0.8,
+     "camera": {
+      "from": [
+       20,
+       38
+      ],
+      "at": [
+       80,
+       -428,
+       12
+      ],
+      "span": 130
+     }
+    },
+    {
+     "t": 16,
+     "for": 1.2,
+     "drive": "vault.turn",
+     "to": 48,
+     "hand": false,
+     "button": "かんぬきを引っ込める"
+    },
+    {
+     "t": 17.6,
+     "for": 1.4,
+     "drive": "vault.lift",
+     "to": 26,
+     "hand": false,
+     "button": "扉を持ち上げる"
+    },
+    {
+     "t": 20.2,
+     "for": 1,
+     "camera": {
+      "from": [
+       4,
+       55
+      ],
+      "at": [
+       -75,
+       -425,
+       5
+      ],
+      "span": 420
+     }
+    }
+   ],
+   "expect": [
+    "joint of dial.rise over 85 deg",
+    "joint of vault.turn over 45 deg",
+    "joint of loco.roll over 700 deg",
+    "coin on vault.body",
+    "design stays upright"
+   ]
+  }
+ ]
+}

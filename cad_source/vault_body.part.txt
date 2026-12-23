@@ -1,0 +1,47 @@
+partdown 2
+part "金庫キーホルダー 本体" {
+  material "PLA"
+  color "#4a4f57"
+  made by print(walls: 3, infill: 30, supports: false)
+  or made by print(process: "SLS"), material "PA12"
+
+  param coin_d: length = 26.5 in 20..27 "しまう硬貨の直径"
+  let floor_t = 1.4
+  let coin_deep = 2.2
+  let door_r = 19
+  let door_t = 3.6
+  let ledge = floor_t + coin_deep
+  let case_r = 23.4
+  let high = 9.2
+  // かんぬきの幅(面と山)と、出入りする長さ
+  let bolt_w = 2.8
+  let bolt_ridge = 1.1
+  let travel = 2.2
+  let ring_y = 28.2
+
+  sketch plan on xy { outline = circle(r: case_r) + slot(from: [0, 15], to: [0, ring_y], width: 11) }
+  case = extrude(plan, high)
+  sketch coin_plan on xy(high) { coin = circle(d: coin_d + 1.5) }
+  coin_room = cut(coin_plan, depth: high - floor_t)
+  sketch door_plan on xy(high) { room = circle(r: door_r + 0.4) - circle(r: 1.2, center: [(door_r + 0.7) * cos(135 deg), (door_r + 0.7) * sin(135 deg)]) }
+  door_room = cut(door_plan, depth: high - ledge)
+  // かんぬきが入る4つの穴
+  let reach = door_r - 0.2 + travel + 0.6
+  sketch pocket_plan on xy(ledge + door_t + 0.3) {
+    along_x = rect(2 * reach, 2 * (bolt_w + bolt_ridge + 0.5))
+    along_y = rect(2 * (bolt_w + bolt_ridge + 0.5), 2 * reach)
+    outline = (along_x + along_y) & circle(r: reach)
+  }
+  pockets = cut(pocket_plan, depth: door_t + 0.4)
+  sketch hole_plan on xy { ring = circle(d: 5, center: [0, ring_y]) }
+  ring_hole = cut(hole_plan)
+  soft_top = chamfer(edges(case.top, case.sides), 0.6)
+  bed_edge = chamfer(edges(case.bottom, case.sides), 0.4)
+  sketch rivet_plan on case.top { rivets = spin(circle(d: 1.5, center: [21.2, 0]), count: 12) }
+  rivets = cut(rivet_plan, depth: 0.6)
+
+  frame here = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame door_seat = place(origin: [0, 0, ledge + 0.05], z: [0, 0, 1], x: [1, 0, 0])
+  frame coin_seat = place(origin: [0, 0, floor_t], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

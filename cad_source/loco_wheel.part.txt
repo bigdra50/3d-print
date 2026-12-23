@@ -1,0 +1,48 @@
+partdown 2
+part "機関車キーホルダー 動輪" {
+  use body = part("loco_body.part")
+  material "PLA"
+  color "#b3392f"
+  made by print(walls: 4, infill: 60, in_place: true, supports: false)
+  or made by print(process: "SLS", in_place: true), material "PA12"
+
+  // why: ピンの頭は片側だけに張り出す。クランクが真横に来た1か所だけでロッドが通り、ほかの向きでは外れない
+  param way: count = 1 in -1..1 "ピンの頭が張り出す向き。1 か -1"
+  let t = body.thick
+  let r = body.wheel_r
+  let ridge = body.ridge
+  let throw = body.throw
+  let pin_r = 1.2
+  let head_half = 2.3
+  let head_w = 1.9
+  // ロッドの下の面と上の面の高さ
+  let rod_low = t + 0.6
+  let rod_t = 2.2
+  let head_z = rod_low + rod_t + 0.25
+
+  sketch plan on xz { half = polygon([[0, 0], [r - 0.4, 0], [r, 0.4], [r, 1.1], [r + ridge, 1.1 + ridge], [r + ridge, t - 1.1 - ridge], [r, t - 1.1], [r, t], [0, t]]) }
+  wheel = revolve(plan, axis: y)
+  // スポークの間の穴。ピンの反対側はおもりとして残す
+  sketch holes_plan on xy {
+    gaps = repeat(circle(d: 1.9), at: plot(k, from: 0, to: 2, count: 3, at: [4.2 * cos(50 deg + 38 deg * k), 4.2 * sin(50 deg + 38 deg * k)]))
+    outline = gaps + mirror(gaps, across: x)
+  }
+  holes = cut(holes_plan)
+  sketch weight_plan on wheel.top { weight = circle(r: 5.9) & circle(r: 5, center: [-8, 0]) }
+  weight = extrude(weight_plan, 0.4)
+
+  // ロッドを受けるピンと、細長い頭
+  sketch collar_plan on wheel.top { collar = circle(r: 2.3, center: [throw, 0]) }
+  collar = extrude(collar_plan, 0.5)
+  sketch pin_plan on xy(t - 0.5) { pin = circle(r: pin_r, center: [throw, 0]) }
+  pin = extrude(pin_plan, head_z - t + 1.6)
+  // 横から見た頭。張り出しの下は斜めで、サポートなしで刷れる
+  sketch head_plan on xz {
+    head = polygon([[throw - way * 1.1, head_z], [throw + way * 1.1, head_z], [throw + way * head_half, head_z + 1.2], [throw + way * head_half, head_z + 1.6], [throw + way * (head_half - 0.3), head_z + 1.9], [throw - way * 0.9, head_z + 1.9], [throw - way * 1.1, head_z + 1.7]])
+  }
+  head = extrude(head_plan, head_w, both: true)
+
+  frame bore = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame crank = place(origin: [throw, 0, rod_low], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

@@ -1,0 +1,13 @@
+partdown 2
+assembly "大金庫の扉" {
+  use body = part("vault_body.part")
+  use door = part("vault_door.part")
+  use bolts = part("vault_bolt.part", copies: 4)
+  use cam = part("vault_cam.part")
+  use clip = part("vault_clip.part")
+  joint lift = prismatic(body.door_seat, door.foot, same_way: true, limit: 0..40, at: 0)
+  // ハンドルを左へ48度回すと開く
+  joint turn = revolute(door.cam_seat, cam.seat, same_way: true, limit: 0..48 deg, at: 0 deg)
+  joint draw = prismatic(door.bolt_ways, bolts.slide, same_way: true, follows: turn, per_turn: -16.5)
+  joint clip_on = fixed(door.clip_seat, clip.seat, same_way: true)
+}

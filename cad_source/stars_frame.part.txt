@@ -1,0 +1,92 @@
+partdown 2
+part "星座早見盤 枠" {
+  material "PLA"
+  color "#d8b45a"
+  // 表の面を下にして刷る
+  made by print(walls: 3, infill: 30, supports: false)
+  or made by print(process: "SLS"), material "PA12"
+
+  param spring: length = 1.3 in 1..1.6 "カチッと鳴るばねの厚さ"
+  let disc_r = 27.3
+  let disc_t = 2
+  let map_r = 23.1
+  let band_r = 27.1
+  let inner_r = 27.7
+  let case_r = 33
+  let gap = 0.3
+  let thick = 1.6
+  let deep = gap + disc_t + 0.3
+  let low = -deep - 1.7
+  // 1目盛りが5度。日付で約5日、時刻で20分
+  let teeth = 72
+  let click_a = 145 deg
+  let ring_y = case_r + 3.4
+  // 北緯35度の地平線。内側が見えている空
+  let horizon = [[-0.00, 6.47], [-1.48, 6.44], [-2.95, 6.32], [-4.42, 6.12], [-5.88, 5.84], [-7.33, 5.48], [-8.76, 5.03], [-10.17, 4.48], [-11.56, 3.83], [-12.91, 3.07], [-14.22, 2.19], [-15.47, 1.17], [-16.65, -0.00], [-17.74, -1.34], [-18.69, -2.87], [-19.49, -4.63], [-20.05, -6.64], [-20.30, -8.94], [-20.12, -11.54], [-19.34, -14.46], [-17.74, -17.63], [-15.07, -20.87], [-11.14, -23.85], [-5.97, -26.02], [-0.00, -26.82], [5.97, -26.02], [11.14, -23.85], [15.07, -20.87], [17.74, -17.63], [19.34, -14.46], [20.12, -11.54], [20.30, -8.94], [20.05, -6.64], [19.49, -4.63], [18.69, -2.87], [17.74, -1.34], [16.65, -0.00], [15.47, 1.17], [14.22, 2.19], [12.91, 3.07], [11.56, 3.83], [10.17, 4.48], [8.76, 5.03], [7.33, 5.48], [5.88, 5.84], [4.42, 6.12], [2.95, 6.32], [1.48, 6.44]]
+  let wedge = formula(reach, half, is: polygon([[0, 0], [reach * sin(half), reach * cos(half)], [reach * sin(half / 2) * 1.1, reach * cos(half / 2) * 1.1], [0, reach * 1.1], [-reach * sin(half / 2) * 1.1, reach * cos(half / 2) * 1.1], [-reach * sin(half), reach * cos(half)]]))
+  let band = formula(r1, r2, a, b, is: path([r1 * cos(a), r1 * sin(a)], line([r2 * cos(a), r2 * sin(a)]), arc([r2 * cos(b), r2 * sin(b)], center: [0, 0], way: ccw), line([r1 * cos(b), r1 * sin(b)]), arc([r1 * cos(a), r1 * sin(a)], center: [0, 0], way: cw)))
+  let outer = formula(is: circle(r: case_r) + slot(from: [0, 20], to: [0, ring_y], width: 10.8))
+
+  sketch plan on xy {
+    ring = outer() - circle(r: band_r)
+    // 地平線より下を隠す面。細くとがる先は落とす
+    hidden = offset(offset(circle(r: map_r) - polygon(horizon), -0.7), 0.7)
+    // 昼の時刻には目盛りが要らないので、ここで枠とつなぐ
+    joined = (circle(r: band_r + 0.3) - circle(r: map_r - 0.4)) & wedge(36, 68 deg)
+    outline = ring + hidden + joined
+  }
+  plate = extrude(plan, thick)
+  sketch wall_plan on xy { wall = outer() - circle(r: inner_r) }
+  wall = extrude(wall_plan, -low, down: true)
+  // 円盤を留める3つの爪。奥の2つへ先に差し、手前の1つを押し込む
+  sketch hook_a_plan on place(origin: [0, 0, 0], z: [sin(73 deg), -cos(73 deg), 0], x: [cos(73 deg), sin(73 deg), 0]) { hook = polygon([[inner_r + 0.3, -deep + 0.6], [inner_r - 0.9, -deep - 0.6], [inner_r - 0.9, -deep - 1.1], [inner_r - 0.3, low], [inner_r + 0.3, low]]) }
+  hook_a = revolve(hook_a_plan, axis: y, angle: 16 deg)
+  sketch hook_b_plan on place(origin: [0, 0, 0], z: [sin(233 deg), -cos(233 deg), 0], x: [cos(233 deg), sin(233 deg), 0]) { hook = polygon([[inner_r + 0.3, -deep + 0.6], [inner_r - 0.9, -deep - 0.6], [inner_r - 0.9, -deep - 1.1], [inner_r - 0.3, low], [inner_r + 0.3, low]]) }
+  hook_b = revolve(hook_b_plan, axis: y, angle: 16 deg)
+  sketch hook_c_plan on place(origin: [0, 0, 0], z: [sin(333 deg), -cos(333 deg), 0], x: [cos(333 deg), sin(333 deg), 0]) { hook = polygon([[inner_r + 0.3, -deep + 0.6], [inner_r - 0.9, -deep - 0.6], [inner_r - 0.9, -deep - 1.1], [inner_r - 0.3, low], [inner_r + 0.3, low]]) }
+  hook_c = revolve(hook_c_plan, axis: y, angle: 16 deg)
+
+  // 左上のばね。先の山が円盤の谷に落ち、円盤を手前の爪の側へ押す
+  let arm_r = 28.1
+  sketch slit_plan on xy {
+    outside_slit = band(arm_r + spring, arm_r + spring + 0.9, 113 deg, 150 deg)
+    inside_slit = band(27.3, arm_r, 113 deg, 150 deg)
+    end_slit = band(27.3, arm_r + spring + 0.9, 148 deg, 150 deg)
+    bump_room = band(25.8, 27.5, 141 deg, 149 deg)
+    outline = outside_slit + inside_slit + end_slit + bump_room
+  }
+  slits = cut(slit_plan)
+  sketch bump_plan on xy(thick) { bump = turn(polygon([[disc_r - 0.65, -0.1], [arm_r + 0.4, -1.95], [arm_r + 0.4, 1.95], [disc_r - 0.65, 0.1]]), click_a) }
+  bump = extrude(bump_plan, thick - low, down: true)
+
+  sketch hours_plan on plate.top {
+    k17 = turn(rect(2.2, 0.6, center: [28, 0]), -195 deg)
+    h18 = turn(text("18", height: 3, stroke: 0.6, at: [0, -32], align: center), -90 deg)
+    k18 = turn(rect(1, 0.8, center: [27.4, 0]), -180 deg)
+    k19 = turn(rect(2.2, 0.6, center: [28, 0]), -165 deg)
+    h20 = turn(text("20", height: 3, stroke: 0.6, at: [0, -32], align: center), -60 deg)
+    k20 = turn(rect(1, 0.8, center: [27.4, 0]), -150 deg)
+    k21 = turn(rect(2.2, 0.6, center: [28, 0]), -135 deg)
+    h22 = turn(text("22", height: 3, stroke: 0.6, at: [0, -32], align: center), -30 deg)
+    k22 = turn(rect(1, 0.8, center: [27.4, 0]), -120 deg)
+    k23 = turn(rect(2.2, 0.6, center: [28, 0]), -105 deg)
+    h0 = turn(text("0", height: 3, stroke: 0.6, at: [0, -32], align: center), 0 deg)
+    k0 = turn(rect(1, 0.8, center: [27.4, 0]), -90 deg)
+    k1 = turn(rect(2.2, 0.6, center: [28, 0]), -75 deg)
+    h2 = turn(text("2", height: 3, stroke: 0.6, at: [0, -32], align: center), 30 deg)
+    k2 = turn(rect(1, 0.8, center: [27.4, 0]), -60 deg)
+    k3 = turn(rect(2.2, 0.6, center: [28, 0]), -45 deg)
+    h4 = turn(text("4", height: 3, stroke: 0.6, at: [0, -32], align: center), 60 deg)
+    k4 = turn(rect(1, 0.8, center: [27.4, 0]), -30 deg)
+    k5 = turn(rect(2.2, 0.6, center: [28, 0]), -15 deg)
+    h6 = turn(text("6", height: 3, stroke: 0.6, at: [0, -32], align: center), 90 deg)
+    k6 = turn(rect(1, 0.8, center: [27.4, 0]), 0 deg)
+    k7 = turn(rect(2.2, 0.6, center: [28, 0]), 15 deg)
+  }
+  hours = cut(hours_plan, depth: 0.6)
+  sketch hole_plan on xy { ring = circle(d: 5, center: [0, ring_y]) }
+  ring_hole = cut(hole_plan)
+  frame disc_seat = place(origin: [0, 0, -gap - disc_t], z: [0, 0, 1], x: [1, 0, 0])
+  frame foot = place(origin: [0, 0, low], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, thick], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,28 @@
+partdown 2
+part "金庫キーホルダー かんぬき" {
+  use body = part("vault_body.part")
+  use door = part("vault_door.part")
+  material "PLA"
+  color "#e0b93f"
+  made by print(walls: 4, infill: 60, in_place: true, supports: false)
+  or made by print(process: "SLS", in_place: true), material "PA12"
+
+  let w = body.bolt_w
+  let ridge = body.bolt_ridge
+  let t = body.door_t
+  let mid = t / 2
+  // 突き出した位置で描く
+  let tip = body.door_r - 0.2 + body.travel
+  let pin_at = 11.7
+  let pin_r = 1.2
+  let bar = formula(wide, is: polygon([[-w - wide + 0.3, 0], [w + wide - 0.3, 0], [w + wide, 0.3], [w + wide, mid - ridge], [w + wide + ridge, mid], [w + wide, mid + ridge], [w + wide, t], [-w - wide, t], [-w - wide, mid + ridge], [-w - wide - ridge, mid], [-w - wide, mid - ridge], [-w - wide, 0.3]]))
+  sketch long_plan on yz(9.8) { long = bar(0) }
+  long = extrude(long_plan, tip - 9.8)
+  sketch wide_plan on yz(9.8) { wide = bar(1.2) }
+  wide = extrude(wide_plan, 2.6)
+  // ハンドルの溝に入るピン
+  sketch pin_plan on xy(t - 0.5) { pin = circle(r: pin_r, center: [pin_at, 0]) }
+  pin = extrude(pin_plan, 0.5 + 0.3 + door.cam_t - 0.1)
+  frame slide = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

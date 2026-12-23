@@ -1,0 +1,9 @@
+partdown 2
+assembly "月齢ムーンフェイズ" {
+  use back = part("moon_back.part")
+  use disc = part("moon_disc.part")
+  use front = part("moon_front.part")
+  // 時計回りに1目盛りで1日進む。今は5日目
+  joint day = revolute(back.disc_seat, disc.bore, same_way: true, limit: -360..0 deg, at: -5 * 360 deg / 59)
+  joint front_on = fixed(back.front_seat, front.seat, same_way: true)
+}

@@ -1,0 +1,82 @@
+partdown 2
+part "コインクリップ" {
+  material "PLA Matte"
+  color "#46484b"
+  made by print(walls: 4, infill: 100, supports: false)
+  or made by print(process: "SLS"), material "PA12"
+
+  param kind: count = 4 in 0..5 "硬貨 0:1円 1:5円 2:10円 3:50円 4:100円 5:500円"
+  // why: 6枚以上では、1枚だけ残ったとき硬貨が傾いて口から抜ける
+  param coins: count = 5 in 1..5 "入れる枚数"
+  param grip: length = 1.5 in 1..2.2 "押し込むときに開く量"
+  param arm: length = 1.6 in 1.4..2.4 "しなる腕の先の厚さ"
+  param play: length = 0.2 in 0.1..0.5 "硬貨とのすき間(片側)"
+  param root: length = 6 in 3..6.5 "輪の付け根の厚さ"
+  param eye: length = 4 in 3.3..5 "輪の穴のまわりの肉"
+  // 日本の硬貨の直径と厚さ
+  let coin_d = [20, 22, 23.5, 21, 22.6, 26.5][kind]
+  let coin_t = [1.5, 1.5, 1.5, 1.7, 1.7, 1.8][kind]
+  let cr = coin_d / 2
+  let bore = cr + play
+  let stiff = 3
+  // 硬貨の面を押さえるふち。上側は45度の斜面で、サポートなしで刷る
+  // why: 腕が開いて硬貨が片側へ寄っても、面がふちから落ちない幅にする
+  let lip = grip + 2 * play + 0.9
+  let base = 2.2
+  let stack = base + coins * coin_t + 0.4
+  let high = stack + lip + 0.8
+
+  // 口の両わきの丸い玉。硬貨の直径より grip だけ狭い
+  let bead = 1.5
+  let a = asin((cr - grip / 2 + bead) / (cr + bead))
+  let pt = formula(q, b, is: [q * cos(b), q * sin(b)])
+  let sector = formula(q0, q1, b0, b1, is: path(pt(q0, b0), line(pt(q1, b0)), arc(pt(q1, b1), center: [0, 0], way: ccw), line(pt(q0, b1)), arc(pt(q0, b0), center: [0, 0], way: cw)))
+  let ring_at = bore + root + [8.6, 9.8, 8.6, 9.8, 8.6, 9.8][kind]
+
+  // 口は右。上の動かない側に輪が付き、下の腕だけがしなる
+  sketch plan on xy {
+    // 外側の円を上へずらし、腕を先へ向かって細くする
+    crescent = (circle(r: bore + (stiff + arm) / 2, center: [0, (stiff - arm) / 2]) - circle(r: bore)) & sector(1, bore + 9, a, 360 deg - a)
+    // why: 輪は口の端の真上にあり、引く力は左の壁へ回り込む。付け根が細いと、ここから折れる
+    brace = (circle(r: bore + (root + 0.5) / 2, center: pt((root - 0.5) / 2, 115 deg)) - circle(r: bore)) & sector(1, bore + 9, a, 360 deg - a)
+    // ふちの終わりを斜めにして、腕の根元に力が集まる角を作らない
+    fixed_lip = path(pt(bore - lip, a), line(pt(bore + 0.5, a)), arc(pt(bore + 0.5, 188 deg), center: [0, 0], way: ccw), line(pt(bore - lip, 160 deg)), arc(pt(bore - lip, a), center: [0, 0], way: cw))
+    arm_lip = sector(bore - lip, bore + 0.5, 334 deg - a, 360 deg - a)
+    outline = round(crescent + brace + fixed_lip + arm_lip, 0.55)
+  }
+  body = extrude(plan, high)
+  foot_rim = chamfer(edges(body.bottom, body.sides), 0.3)
+  sketch room_plan on xz { room = polygon([[0, base], [bore - 0.3, base], [bore, base + 0.3], [bore, stack], [bore - lip, stack + lip], [0, stack + lip]]) }
+  room = cut(room_plan, axis: y)
+  sketch bead_plan on xy { beads = circle(r: bead, center: pt(cr + bead, a)) + circle(r: bead, center: pt(cr + bead, -a)) }
+  beads = extrude(bead_plan, high)
+
+  // 二重リングを通す輪と、硬貨の額面
+  let loop_h = min(high, 5)
+  // 「5」の線は細いので、文字を大きくして 0.8 mm 以上にする
+  let text_h = [4.2, 5.4, 4.2, 5.4, 4.2, 5.4][kind]
+  // 穴のまわりの肉。二重リングが引く向きと、こする所を太くする
+  let loop_w = max(5 + 2 * eye, [0, 0, 0, 0, 0, 14.4][kind])
+  // why: 輪を動かない左の壁へ寄せると、引く力が壁を曲げる腕の長さが縮む
+  let loop_x = -3
+  let label = bore + root + 0.9
+  sketch loop_plan on xy {
+    neck = circle(r: bore + 2.4) & sector(5, bore + 9, 83 deg, 130 deg)
+    // why: 輪から左の壁へ斜めの板を渡し、壁の付け根の曲げを減らす
+    web = polygon([[loop_x - loop_w / 2, ring_at], pt(bore + 3.2, 152 deg), [0, bore + 2]])
+    loop = round(slot(from: [loop_x, bore + 4], to: [loop_x, ring_at], width: loop_w) + neck + web, 1.6) - circle(r: bore + 1) - circle(d: 5, center: [loop_x, ring_at])
+  }
+  loop = extrude(loop_plan, loop_h)
+  hole_rim = chamfer(edges(near: [loop_x + 2.5, ring_at, loop_h]), 0.6)
+  hole_foot = chamfer(edges(near: [loop_x + 2.5, ring_at, 0]), 0.6)
+  sketch value_plan on xy(loop_h - 0.01) {
+    value = (text("1", height: text_h, font: bold, at: [(kind - 0) * 200 + loop_x, label], align: center) + text("5", height: text_h, font: bold, at: [(kind - 1) * 200 + loop_x, label], align: center) + text("10", height: text_h, font: bold, at: [(kind - 2) * 200 + loop_x, label], align: center) + text("50", height: text_h, font: bold, at: [(kind - 3) * 200 + loop_x, label], align: center) + text("100", height: text_h, font: bold, at: [(kind - 4) * 200 + loop_x, label], align: center) + text("500", height: text_h, font: bold, at: [(kind - 5) * 200 + loop_x, label], align: center)) & circle(r: 60)
+  }
+  value = extrude(value_plan, 0.61)
+  // why: 底の板が付け根の内側をつなぎ、輪を引く力で壁が開くのを抑える。硬貨を押す窓は残す
+  sketch tie_plan on xy { tie = polygon([pt(bore + 0.5, a + 3 deg), pt(bore + 0.5, 176 deg), [-bore, bore], [0, bore + 1]]) & circle(r: bore + 0.5) }
+  tie = extrude(tie_plan, base)
+
+  frame here = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

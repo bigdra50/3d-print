@@ -1,0 +1,7 @@
+partdown 2
+assembly "星座早見盤" {
+  use case = part("stars_frame.part")
+  use disc = part("stars_disc.part")
+  // 1目盛り5度。日付を時刻に合わせると今夜の空になる
+  joint sky = revolute(case.disc_seat, disc.bore, same_way: true, limit: 0..360 deg, at: 60 deg)
+}

@@ -1,0 +1,262 @@
+{
+ "title": "コインケース",
+ "about": "硬貨を横から押し込み、1枚ずつ出す。力は概算",
+ "show": "world",
+ "format": "2.122",
+ "physics": 6,
+ "result": "simulated",
+ "place": "desk",
+ "design": {
+  "fixed": true,
+  "hollow": [
+   "clip_100",
+   "clip_500",
+   "clip_100_1",
+   "clip_100_2",
+   "clip_500_1",
+   "clip_500_2"
+  ],
+  "flexible": [
+   "clip_500",
+   "clip_100_1",
+   "clip_100_2",
+   "clip_500_1",
+   "clip_500_2"
+  ],
+  "bends": [
+   {
+    "part": "clip_100",
+    "from": [
+     -30,
+     -30,
+     -1
+    ],
+    "to": [
+     30,
+     2,
+     20
+    ]
+   }
+  ]
+ },
+ "props": {
+  "yen100": {
+   "model": "coin",
+   "size": [
+    22.6,
+    22.6,
+    1.7
+   ],
+   "grams": "4.8 g",
+   "copies": [
+    {
+     "at": [
+      "clip_100",
+      0,
+      0,
+      "clip_100.base + 0 * clip_100.coin_t + 0.08"
+     ]
+    },
+    {
+     "at": [
+      "clip_100",
+      0,
+      0,
+      "clip_100.base + 1 * clip_100.coin_t + 0.08"
+     ]
+    },
+    {
+     "at": [
+      "clip_100",
+      0,
+      0,
+      "clip_100.base + 2 * clip_100.coin_t + 0.08"
+     ]
+    },
+    {
+     "at": [
+      "clip_100",
+      0,
+      0,
+      "clip_100.base + 3 * clip_100.coin_t + 0.08"
+     ]
+    },
+    {
+     "at": [
+      196,
+      -452,
+      0
+     ]
+    },
+    {
+     "at": [
+      "clip_100_1",
+      0,
+      0,
+      "clip_100_1.base + 0 * clip_100_1.coin_t + 0.08"
+     ]
+    },
+    {
+     "at": [
+      "clip_100_2",
+      0,
+      0,
+      "clip_100_2.base + 0 * clip_100_2.coin_t + 0.08"
+     ]
+    },
+    {
+     "at": [
+      "clip_100_2",
+      0,
+      0,
+      "clip_100_2.base + 1 * clip_100_2.coin_t + 0.08"
+     ]
+    }
+   ]
+  },
+  "yen500": {
+   "model": "coin",
+   "size": [
+    26.5,
+    26.5,
+    1.8
+   ],
+   "grams": "7.1 g",
+   "copies": [
+    {
+     "at": [
+      "clip_500",
+      0,
+      0,
+      "clip_500.base + 0 * clip_500.coin_t + 0.08"
+     ]
+    },
+    {
+     "at": [
+      "clip_500",
+      0,
+      0,
+      "clip_500.base + 1 * clip_500.coin_t + 0.08"
+     ]
+    },
+    {
+     "at": [
+      "clip_500",
+      0,
+      0,
+      "clip_500.base + 2 * clip_500.coin_t + 0.08"
+     ]
+    },
+    {
+     "at": [
+      "clip_500_1",
+      0,
+      0,
+      "clip_500_1.base + 0 * clip_500_1.coin_t + 0.08"
+     ]
+    },
+    {
+     "at": [
+      "clip_500_2",
+      0,
+      0,
+      "clip_500_2.base + 0 * clip_500_2.coin_t + 0.08"
+     ]
+    },
+    {
+     "at": [
+      "clip_500_2",
+      0,
+      0,
+      "clip_500_2.base + 1 * clip_500_2.coin_t + 0.08"
+     ]
+    }
+   ]
+  }
+ },
+ "scenes": [
+  {
+   "title": "押し込んで、1枚出す",
+   "seconds": 9,
+   "camera": {
+    "from": [
+     48,
+     38
+    ],
+    "at": [
+     186,
+     -438,
+     6
+    ],
+    "span": 105
+   },
+   "steps": [
+    {
+     "t": 0.6,
+     "for": 1.3,
+     "carry": "yen100[4]",
+     "to": [
+      190,
+      -436,
+      9.25
+     ],
+     "lift": 8,
+     "hold": 0.5,
+     "hand": false,
+     "button": "押し込む"
+    },
+    {
+     "t": 2.0,
+     "for": 1.4,
+     "carry": "yen100[4]",
+     "to": [
+      160,
+      -436,
+      9.25
+     ],
+     "lift": 0,
+     "hand": false,
+     "button": "押し込む"
+    },
+    {
+     "t": 5.0,
+     "for": 1.4,
+     "carry": "yen100[4]",
+     "to": [
+      190,
+      -436,
+      9.25
+     ],
+     "lift": 0,
+     "hold": 0.5,
+     "hand": false,
+     "button": "1枚すべらせて出す"
+    },
+    {
+     "t": 6.5,
+     "for": 1.2,
+     "carry": "yen100[4]",
+     "to": [
+      196,
+      -452,
+      0.1
+     ],
+     "lift": 6,
+     "hand": false,
+     "button": "1枚すべらせて出す"
+    }
+   ],
+   "expect": [
+    "yen100[0] on clip_100",
+    "yen100[3] on clip_100",
+    "yen500[0] on clip_500",
+    "yen100[5] on clip_100_1",
+    "yen100[7] on clip_100_2",
+    "yen500[3] on clip_500_1",
+    "yen500[5] on clip_500_2",
+    "yen100[6] on clip_100_2",
+    "yen500[4] on clip_500_2"
+   ]
+  }
+ ]
+}
